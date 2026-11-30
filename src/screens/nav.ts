@@ -35,15 +35,23 @@ export const PHONE_ITEMS = [
 
 export const isPlatformPath = (path: string) => PLATFORM_TABS.some((tab) => tab.to === path);
 
-/** Which phone-bar place the current path belongs to. */
-export const activePhone = (path: string): "Env" | "Rel" | "More" => {
+/** Screens reached through the phone More list, with their object pages. */
+const MORE_PATHS = ["/apps", "/attention", "/exposure", "/findings", "/runners"];
+
+const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
+
+/** Which phone-bar place the current path belongs to; none for a path no place owns. */
+export const activePhone = (path: string): "Env" | "Rel" | "More" | undefined => {
   if (path === "/" || path.startsWith("/environments") || path.startsWith("/plans")) {
     return "Env";
   }
   if (path.startsWith("/releases") || path.startsWith("/products")) {
     return "Rel";
   }
-  return "More";
+  if (isPlatformPath(path) || MORE_PATHS.some((root) => under(path, root))) {
+    return "More";
+  }
+  return undefined;
 };
 
 export const appItemActive = (path: string, to: string) => {

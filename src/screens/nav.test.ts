@@ -41,6 +41,13 @@ describe("nav", () => {
     expect(activePhone("/apps")).toBe("More");
     expect(activePhone("/exposure")).toBe("More");
     expect(activePhone("/access")).toBe("More");
+    expect(activePhone("/runners/sha256:01")).toBe("More");
+    expect(activePhone("/findings/TENKAI-2026-1")).toBe("More");
+  });
+
+  it("marks no phone-bar place on a path no place owns", () => {
+    expect(activePhone("/totally/unknown")).toBeUndefined();
+    expect(activePhone("/exposures")).toBeUndefined();
   });
 
   it("remembers the collapsed sidebar in this browser", () => {
