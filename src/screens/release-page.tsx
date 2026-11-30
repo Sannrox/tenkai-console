@@ -3,8 +3,10 @@ import { Link, useParams, useRouterState, useSearch } from "@tanstack/react-rout
 import { useSession } from "../auth/session";
 import { channelHeadLabel, channelMatrix, fleetTableRows } from "../delivery/configuration";
 import { environmentRows, fetchRecall, recallBanner } from "../delivery/recall";
+import { inCatalog } from "../delivery/releases";
 import { useDelivery, useEnvironmentInspect } from "../delivery/use-delivery";
-import { Card, ObjectPage, tabClass } from "../ui/kit";
+import { useReleaseCatalog } from "../delivery/use-search-catalog";
+import { Card, Notice, ObjectPage, tabClass } from "../ui/kit";
 import { td, th } from "../ui/posture";
 import { Compatibility } from "./compatibility";
 import { EnvironmentLink, ProductLink } from "./object-link";
@@ -38,6 +40,7 @@ export const ReleasePage = () => {
     enabled: token !== undefined,
     retry: false,
   });
+  const catalog = useReleaseCatalog(token);
   const view = recall.data?.kind === "ok" ? recall.data.value : undefined;
   const banner = view === undefined ? undefined : recallBanner(view);
   const envSearch = environment === undefined ? {} : { environment };
@@ -65,6 +68,15 @@ export const ReleasePage = () => {
     (row, index, list) =>
       list.findIndex((other) => other.environment === row.environment) === index,
   );
+
+  // An unpublished release: one line, no pin, no writes.
+  if (inCatalog(catalog.data, product, version) === false) {
+    return (
+      <ObjectPage name={spec}>
+        <Notice tone="bad">No published release {spec}.</Notice>
+      </ObjectPage>
+    );
+  }
 
   return (
     <ObjectPage

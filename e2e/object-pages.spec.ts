@@ -322,6 +322,26 @@ test.describe("object pages at phone width", () => {
     await app.close();
   });
 
+  test("unknown product and release show one not-found line and no writes", async ({ page }) => {
+    app = await serveConsole(server());
+    await signIn(page, app.url);
+    for (const [path, line] of [
+      ["products/nope", "No product named nope."],
+      ["releases/api/9.9.9", "No published release api@9.9.9."],
+    ] as const) {
+      await page.evaluate((to) => {
+        history.pushState({}, "", to);
+        dispatchEvent(new PopStateEvent("popstate"));
+      }, new URL(path, app.url).pathname);
+      const main = page.getByRole("main");
+      await expect(main.getByText(line)).toBeVisible();
+      await expect(main.getByRole("button", { name: "Actions" })).toHaveCount(0);
+      await expect(main.getByRole("button", { name: "Pin" })).toHaveCount(0);
+      await expect(main.getByRole("textbox")).toHaveCount(0);
+      await expectDesignRules(page);
+    }
+  });
+
   test("product page fits and keeps the journey", async ({ page }) => {
     app = await serveConsole(server());
     await signIn(page, app.url);

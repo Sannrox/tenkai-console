@@ -88,6 +88,8 @@ export const useManagementCall = <T>(
         queryClient.invalidateQueries({ queryKey: ["environments"] }),
         queryClient.invalidateQueries({ queryKey: ["fleet"] }),
         queryClient.invalidateQueries({ queryKey: ["channels"] }),
+        // A publish adds to the catalog the product and release pages check.
+        queryClient.invalidateQueries({ queryKey: ["releases"] }),
         queryClient.invalidateQueries({ queryKey: ["environment"] }),
         queryClient.invalidateQueries({ queryKey: ["status"] }),
         queryClient.invalidateQueries({ queryKey: ["hold"] }),
