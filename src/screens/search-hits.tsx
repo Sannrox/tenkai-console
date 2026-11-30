@@ -8,7 +8,7 @@ const linkClass = "block py-1.5 text-[13px] text-fg no-underline";
 export const SearchHitLink = ({ hit, onPick }: { hit: SearchHit; onPick?: () => void }) => {
   const body = (
     <>
-      <span className="font-semibold">{hit.title}</span>
+      <span className="font-semibold wrap-anywhere">{hit.title}</span>
       <span className="ml-2 text-xs text-muted">{hit.detail}</span>
     </>
   );

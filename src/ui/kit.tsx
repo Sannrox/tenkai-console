@@ -416,7 +416,7 @@ export const ObjectPage = ({
   return (
     <div className="min-w-0 max-w-full">
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="m-0 min-w-0 text-lg font-semibold">{name}</h1>
+        <h1 className="m-0 min-w-0 text-lg font-semibold wrap-anywhere">{name}</h1>
         {status !== undefined && status !== "" && (
           <span className="text-xs text-muted">{status}</span>
         )}
@@ -430,9 +430,9 @@ export const ObjectPage = ({
       {properties && properties.length > 0 && (
         <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
           {properties.map((item) => (
-            <div key={item.label}>
+            <div key={item.label} className="min-w-0">
               <dt className="text-muted">{item.label}</dt>
-              <dd className="m-0">{item.value}</dd>
+              <dd className="m-0 wrap-anywhere">{item.value}</dd>
             </div>
           ))}
         </dl>

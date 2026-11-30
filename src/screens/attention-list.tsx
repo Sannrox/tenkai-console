@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { FleetAttention } from "../delivery/configuration";
+import { ShortPlanId } from "./object-link";
 import { parseReleaseSpec } from "./objects";
 
 const DOT = { warn: "bg-warning", bad: "bg-danger" } as const;
@@ -23,11 +24,14 @@ export const AttentionList = ({ items }: { items: readonly FleetAttention[] }) =
         <div
           key={item.key}
           role="listitem"
-          className="grid grid-cols-[10px_1fr_auto] items-center gap-3 border-t border-line py-2.5 first:border-t-0"
+          className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line py-2.5 first:border-t-0"
         >
           <span className={`size-[7px] rounded-full ${DOT[item.tone]}`} />
-          <div>
-            <div className="text-[13px] font-semibold">{item.title}</div>
+          <div className="wrap-anywhere">
+            <div className="text-[13px] font-semibold">
+              {/* Failure events name their plan by full id. */}
+              {item.kind === "event" ? <ShortPlanId id={item.title} /> : item.title}
+            </div>
             <div className="text-xs text-muted">
               {KIND_LABEL[item.kind]} · {item.detail}
             </div>

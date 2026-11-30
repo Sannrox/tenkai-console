@@ -11,7 +11,7 @@ import { useEnvironmentHold } from "../delivery/use-delivery";
 import { Button } from "../ui/kit";
 import { HoldRows, SubscriptionHold } from "./environment-hold";
 import { HealthChecks } from "./health-checks";
-import { PlanLink, ProductLink, ReleaseLink } from "./object-link";
+import { PlanLink, ProductLink, ReleaseLink, ShortPlanId } from "./object-link";
 import { releaseSpec, shortPlanId } from "./objects";
 
 const th = "border-b border-line px-3.5 py-2 text-left font-medium whitespace-nowrap text-muted";
@@ -153,7 +153,7 @@ export const LinkedColumn = ({ report }: { report: EnvironmentInspectReport }) =
         {report.latest_plan && (
           <li>
             <PlanLink environment={report.name} planId={report.latest_plan.id}>
-              {report.latest_plan.id}
+              <ShortPlanId id={report.latest_plan.id} />
             </PlanLink>
           </li>
         )}

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { SavedObject } from "../ui/saved";
-import { parseReleaseSpec, releaseSpec } from "./objects";
+import { parseReleaseSpec, releaseSpec, shortPlanId } from "./objects";
 
 /** Object names as links: same weight as surrounding text. */
 export const objectLinkClass = "text-fg no-underline";
@@ -68,6 +68,9 @@ export const RunnerLink = ({ id, label }: { id: string; label: string }) => (
     {label}
   </Link>
 );
+
+/** A plan id as its 8-character short form; the full id is on hover. */
+export const ShortPlanId = ({ id }: { id: string }) => <span title={id}>{shortPlanId(id)}</span>;
 
 export const PlanLink = ({
   environment,
