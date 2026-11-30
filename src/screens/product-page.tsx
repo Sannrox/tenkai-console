@@ -142,7 +142,8 @@ export const ProductPage = () => {
 
   return (
     <ObjectPage
-      kind="Product"
+      // No kind, so no pin or Recent entry, until the catalog confirms the product.
+      kind={releaseCatalog.isPending ? undefined : "Product"}
       name={product}
       status={
         owner.isPending && delivery.channelsLoading

@@ -393,7 +393,8 @@ export const ObjectPage = ({
   linked,
   children,
 }: {
-  kind?: string;
+  /** Pins and Recent need a kind; leave it unset until the object is known to exist. */
+  kind?: string | undefined;
   name: string;
   /** Route id when it differs from the heading, such as a runner digest. */
   id?: string;
