@@ -167,6 +167,22 @@ test.describe("shell at phone width", () => {
     await app.close();
   });
 
+  test("bottom bar marks no place on an unknown path", async ({ page }) => {
+    app = await serveConsole(routes);
+    await page.goto(`${app.url}totally/unknown`);
+    await page.getByLabel("Platform token").fill("fixture-token");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    const bar = page.getByRole("navigation", { name: "Main" });
+    await expect(bar.locator("[aria-current]")).toHaveCount(0);
+    await page.evaluate((to) => {
+      history.pushState({}, "", to);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, new URL("attention", app.url).pathname);
+    await expect(page.getByRole("heading", { name: "Attention", level: 1 })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "More" })).toHaveAttribute("aria-current", "page");
+  });
+
   test("bottom bar is Search, Env, Rel, More and does not overflow", async ({ page }) => {
     app = await serveConsole(routes);
     await signIn(page, app.url);
