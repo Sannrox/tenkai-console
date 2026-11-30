@@ -112,6 +112,21 @@ test.describe("shell at desktop width", () => {
     );
   });
 
+  test("loading under the server's CSP logs no console errors", async ({ page }) => {
+    // Chromium logs every 4xx fetch as "Failed to load resource"; the mock
+    // answers 404 to OIDC and unmocked reads, as a server without them does.
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
+        errors.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    app = await serveConsole(routes);
+    await signIn(page, app.url);
+    expect(errors).toEqual([]);
+  });
+
   test("unknown path renders inside the shell and links to Environments", async ({ page }) => {
     app = await serveConsole(routes);
     await page.goto(`${app.url}totally/unknown/route`);
