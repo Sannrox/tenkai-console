@@ -23,6 +23,11 @@ const contentTypes: Record<string, string> = {
   ".css": "text/css",
 };
 
+/** The policy tenkai-server sends with every console file: no eval, no inline script. */
+const CONSOLE_CSP =
+  "default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; " +
+  "form-action 'self'; frame-ancestors 'none'";
+
 export const HEALTHZ: Reply = {
   status: 200,
   body: { status: "ok", profile: "fixture", capabilities: [], contracts: ["tenkai.http.v1"] },
@@ -56,6 +61,7 @@ export const serveConsole = (routes: Routes, dist = "dist") =>
         );
         return;
       }
+      response.setHeader("content-security-policy", CONSOLE_CSP);
       const file = normalize(path.replace(/^\/ui\/?/, "") || "index.html");
       readFile(join(dist, file.endsWith("/") || file === "." ? "index.html" : file))
         .then((body) => {
