@@ -26,9 +26,21 @@ const HEALTH_TONE = {
   muted: "text-muted",
 } as const;
 
-export const ActionPanel = ({ children }: { children: ReactNode }) => (
-  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">{children}</div>
-);
+const FIRST_CONTROL =
+  "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), a[href]";
+
+/** Panel an Actions pick opens; it takes focus on open so keyboard users land in it. */
+export const ActionPanel = ({ children }: { children: ReactNode }) => {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panel.current?.querySelector<HTMLElement>(FIRST_CONTROL)?.focus();
+  }, []);
+  return (
+    <div ref={panel} className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+      {children}
+    </div>
+  );
+};
 
 export const Attention = ({
   rollup,

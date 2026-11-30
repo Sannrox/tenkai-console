@@ -284,6 +284,7 @@ export const ActionsMenu = ({
   const [armed, setArmed] = useState(0);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const picked = useRef(false);
   // Menu-button behavior: an outside press or Escape closes, and Escape
   // returns focus to the trigger.
   useEffect(() => {
@@ -310,10 +311,18 @@ export const ActionsMenu = ({
     };
   }, [open]);
   const list = useRef<HTMLDivElement>(null);
-  // Opening puts focus on the first enabled item.
+  // Opening puts focus on the first enabled item. A pick unmounts the item, so
+  // focus goes back to the trigger; a panel the pick opens takes it after this.
   useEffect(() => {
     if (open) {
       menuItems(list.current)[0]?.focus();
+      return;
+    }
+    if (picked.current) {
+      picked.current = false;
+      if (document.activeElement === null || document.activeElement === document.body) {
+        trigger.current?.focus();
+      }
     }
   }, [open]);
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -385,6 +394,7 @@ export const ActionsMenu = ({
                 disabled={item.disabled}
                 className={MENU_ITEM}
                 onClick={() => {
+                  picked.current = true;
                   setOpen(false);
                   item.onClick();
                 }}

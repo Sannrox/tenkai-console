@@ -282,6 +282,27 @@ test.describe("environment object page", () => {
     await expectDesignRules(page);
   });
 
+  test("picking a form from Actions with the keyboard puts focus in the form", async ({ page }) => {
+    app = await serveConsole(server());
+    await page.goto(app.url);
+    await openEnvironment(page);
+    const trigger = page.getByRole("button", { name: "Actions" });
+    const pick = async (name: string) => {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const item = page.getByRole("menuitem", { name });
+      while (!(await item.evaluate((node) => node === document.activeElement))) {
+        await page.keyboard.press("ArrowDown");
+      }
+      await page.keyboard.press("Enter");
+    };
+    await pick("Hold delivery");
+    await expect(page.getByLabel("Hold reason")).toBeFocused();
+    await pick("Retire");
+    await expect(page.getByLabel("Retirement reason")).toBeFocused();
+    await expectDesignRules(page);
+  });
+
   test("retire from Actions keeps the current request", async ({ page }) => {
     app = await serveConsole(server());
     await page.goto(app.url);
