@@ -112,6 +112,19 @@ test.describe("shell at desktop width", () => {
     );
   });
 
+  test("unknown path renders inside the shell and links to Environments", async ({ page }) => {
+    app = await serveConsole(routes);
+    await page.goto(`${app.url}totally/unknown/route`);
+    await page.getByLabel("Platform token").fill("fixture-token");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expectDesignRules(page);
+    await capture(page, "not-found-desktop");
+    await page.getByRole("main").getByRole("link", { name: "Environments" }).click();
+    await expect(page.getByRole("heading", { name: "Environments" })).toBeVisible();
+  });
+
   test("collapsed sidebar is icons only and remembered", async ({ page }) => {
     app = await serveConsole(routes);
     await signIn(page, app.url);

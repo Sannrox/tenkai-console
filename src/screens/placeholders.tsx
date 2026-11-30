@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ObjectPage } from "../ui/kit";
 import { objectKey, objectTypeLabel, useSaved } from "../ui/saved";
 import { MORE_ITEMS } from "./nav";
-import { SavedLink } from "./object-link";
+import { SavedLink, objectLinkClass } from "./object-link";
 
 /** Phone More tab: Exposure, Runners, Platform, Attention, and pins. */
 export const MorePage = () => {
@@ -32,3 +32,15 @@ export const MorePage = () => {
     </ObjectPage>
   );
 };
+
+/** Any path no route matches: rendered inside the signed-in shell. */
+export const NotFoundPage = () => (
+  <ObjectPage name="Page not found">
+    <p className="m-0 text-[13px]">
+      This page does not exist.{" "}
+      <Link to="/" className={objectLinkClass}>
+        Environments
+      </Link>
+    </p>
+  </ObjectPage>
+);

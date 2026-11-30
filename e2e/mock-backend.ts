@@ -62,7 +62,18 @@ export const serveConsole = (routes: Routes, dist = "dist") =>
           response.writeHead(200, { "content-type": contentTypes[extname(file)] ?? "text/html" });
           response.end(body);
         })
-        .catch(() => readFile(join(dist, "index.html")).then((body) => response.end(body)));
+        .catch(() =>
+          readFile(join(dist, "index.html"), "utf8").then((html) => {
+            // Like Tenkai, a deep route's shell climbs back to the console
+            // root, so relative asset and API URLs resolve.
+            const depth = path.replace(/^\/ui\//, "").split("/").length - 1;
+            response.end(
+              depth > 0
+                ? html.replace("<head>", `<head><base href="${"../".repeat(depth)}">`)
+                : html,
+            );
+          }),
+        );
     });
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();

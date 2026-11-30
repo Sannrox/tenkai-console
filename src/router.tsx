@@ -42,6 +42,7 @@ const Exposure = lazyRouteComponent(() => import("./screens/exposure"), "Exposur
 const AuthCallback = lazyRouteComponent(() => import("./screens/auth-callback"), "AuthCallback");
 const AttentionPage = lazyRouteComponent(() => import("./screens/attention"), "AttentionPage");
 const MorePage = lazyRouteComponent(() => import("./screens/placeholders"), "MorePage");
+const NotFoundPage = lazyRouteComponent(() => import("./screens/placeholders"), "NotFoundPage");
 
 const useServer = () =>
   useQuery({
@@ -331,6 +332,14 @@ const appsRoute = createRoute({
   component: MorePage,
 });
 
+// Any path no other route matches. A splat under the app route, not a
+// not-found handler, so unknown paths keep the sign-in gate and the shell.
+const notFoundRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "$",
+  component: NotFoundPage,
+});
+
 const callbackRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/auth/callback",
@@ -380,6 +389,7 @@ export const router = createRouter({
       searchRoute,
       attentionRoute,
       appsRoute,
+      notFoundRoute,
     ]),
     callbackRoute,
   ]),
