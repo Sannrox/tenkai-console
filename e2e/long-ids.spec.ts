@@ -154,5 +154,29 @@ for (const [width, height] of [
         .fill(`tenkai:plan:${"a".repeat(5000)}`);
       await expectDesignRules(page);
     });
+
+    test("a long name wraps in the Environments table instead of widening it", async ({ page }) => {
+      app = await serveConsole(routes);
+      await signIn(page, app.url);
+      const table = page.getByRole("region", { name: "Environments" });
+      const cell = table.getByRole("cell", { name: LONG_NAME });
+      await expect(cell).toBeVisible();
+      const fit = await cell.evaluate((td) => {
+        const region = td.closest('[role="region"]') as HTMLElement;
+        return {
+          clipped: td.scrollWidth > td.clientWidth,
+          cell: td.getBoundingClientRect().width,
+          view: region.clientWidth,
+          overflow: region.scrollWidth > region.clientWidth,
+        };
+      });
+      expect(fit.clipped).toBe(false);
+      expect(fit.cell).toBeLessThanOrEqual(fit.view);
+      // At 390 the other columns alone exceed the viewport, so only desktop fits whole.
+      if (width >= 1024) {
+        expect(fit.overflow).toBe(false);
+      }
+      await expectDesignRules(page);
+    });
   });
 }
