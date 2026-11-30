@@ -14,16 +14,11 @@ const catalog: SearchCatalog = {
 
 describe("search hits", () => {
   it("matches environments, products, releases, runners and findings by name", () => {
-    expect(searchHits("prod", catalog).map((hit) => hit.kind)).toEqual([
-      "environment",
-      "runner",
-      "plan",
-    ]);
+    expect(searchHits("prod", catalog).map((hit) => hit.kind)).toEqual(["environment", "runner"]);
     expect(searchHits("api", catalog).map((hit) => [hit.kind, hit.title])).toEqual([
       ["product", "api"],
       ["release", "api@1.1.0"],
       ["finding", "TENKAI-2026-1"],
-      ["plan", "api"],
     ]);
     expect(searchHits("TENKAI", catalog).find((hit) => hit.kind === "finding")).toMatchObject({
       title: "TENKAI-2026-1",
@@ -35,13 +30,15 @@ describe("search hits", () => {
     });
   });
 
-  it("offers a plan by exact id and ignores an empty query", () => {
+  it("offers a plan only for a full plan id and ignores an empty query", () => {
     expect(searchHits("", catalog)).toEqual([]);
     expect(searchHits("  ", catalog)).toEqual([]);
     expect(searchHits("tenkai:plan:1", catalog).at(-1)).toMatchObject({
       kind: "plan",
       title: "tenkai:plan:1",
     });
-    expect(searchHits("two words", catalog).some((hit) => hit.kind === "plan")).toBe(false);
+    for (const query of ["two words", "zzzz-nothing", "3f9a1c2e", "tenkai:plan:1 x"]) {
+      expect(searchHits(query, catalog).some((hit) => hit.kind === "plan")).toBe(false);
+    }
   });
 });

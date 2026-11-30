@@ -310,6 +310,8 @@ test.describe("home attention and search at desktop width", () => {
     await expect(results).toContainText("product");
     await expect(results).toContainText("api@1.1.0");
     await expect(results).toContainText("TENKAI-2026-1");
+    await dialog.getByRole("textbox", { name: "Search" }).fill("3f9a1c2e");
+    await expect(dialog.getByText("No matches.")).toBeVisible();
     await dialog.getByRole("textbox", { name: "Search" }).fill("tenkai:plan:1");
     await results.getByRole("link", { name: /tenkai:plan:1/ }).click();
     await expect(page.getByRole("heading", { name: "api 1.0.0 → 1.1.0" })).toBeVisible();
@@ -361,8 +363,7 @@ test.describe("home attention and search at desktop width", () => {
     await shot(page, "search-commands-page");
     await dialog.getByRole("textbox", { name: "Search" }).fill("re");
     await expect(actions.getByRole("button", { name: "Reconcile" })).toBeVisible();
-    await expect(dialog.getByRole("list", { name: "Results" })).not.toContainText("edge");
-    await expect(dialog.getByRole("list", { name: "Results" })).not.toContainText("prod");
+    await expect(dialog.getByRole("list", { name: "Results" })).toHaveCount(0);
     await shot(page, "search-commands-page-typed");
     await dialog.getByRole("textbox", { name: "Search" }).fill("prod");
     await expect(dialog.getByRole("button", { name: "Reconcile" })).toHaveCount(0);
