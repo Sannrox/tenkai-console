@@ -366,8 +366,8 @@ test.describe("environment dependencies", () => {
     await expect(page.getByText("1 waiting")).toBeVisible();
     await page.getByRole("link", { name: "Environments" }).click();
     const menu = await openActions(page);
-    await menu.getByRole("button", { name: "Reconcile" }).click();
-    await menu.getByRole("button", { name: "Run one reconcile tick" }).click();
+    await menu.getByRole("menuitem", { name: "Reconcile" }).click();
+    await menu.getByRole("menuitem", { name: "Run one reconcile tick" }).click();
     await expect(page.getByText("Tick ran: 0 environments")).toBeVisible();
     await openEnvironment(page);
     await openEnvironmentTab(page, "Instances");

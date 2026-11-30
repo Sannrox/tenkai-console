@@ -258,8 +258,10 @@ test.describe("limited recall removal", () => {
     await openReleaseWiden(page, app);
     await widen(page).getByRole("textbox", { name: "Add to removal" }).fill("prod");
     await widen(page).getByRole("textbox", { name: "Reason" }).fill("lab canary done");
-    await widen(page).getByRole("button", { name: "Widen removal" }).click();
-    await widen(page).getByRole("button", { name: "Widen removal of api@1.2.0 with prod" }).click();
+    await widen(page).getByRole("menuitem", { name: "Widen removal" }).click();
+    await widen(page)
+      .getByRole("menuitem", { name: "Widen removal of api@1.2.0 with prod" })
+      .click();
     await expect(widen(page).getByRole("status")).toHaveText("Removal widened and audited.");
     expect(body).toEqual({
       version: 1,
@@ -285,8 +287,10 @@ test.describe("limited recall removal", () => {
     await openReleaseWiden(page, app);
     await widen(page).getByRole("textbox", { name: "Add to removal" }).fill("prod");
     await widen(page).getByRole("textbox", { name: "Reason" }).fill("lab canary done");
-    await widen(page).getByRole("button", { name: "Widen removal" }).click();
-    await widen(page).getByRole("button", { name: "Widen removal of api@1.2.0 with prod" }).click();
+    await widen(page).getByRole("menuitem", { name: "Widen removal" }).click();
+    await widen(page)
+      .getByRole("menuitem", { name: "Widen removal of api@1.2.0 with prod" })
+      .click();
     await expect(page.getByRole("status").filter({ hasText: /outcome is unknown/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "api@1.2.0" })).toBeVisible();
     await expect(page.getByText("outcome unknown")).toBeVisible();
@@ -308,8 +312,10 @@ test.describe("limited recall removal", () => {
     await openReleaseWiden(page, app);
     await widen(page).getByRole("textbox", { name: "Add to removal" }).fill("prod");
     await widen(page).getByRole("textbox", { name: "Reason" }).fill("lab canary done");
-    await widen(page).getByRole("button", { name: "Widen removal" }).click();
-    await widen(page).getByRole("button", { name: "Widen removal of api@1.2.0 with prod" }).click();
+    await widen(page).getByRole("menuitem", { name: "Widen removal" }).click();
+    await widen(page)
+      .getByRole("menuitem", { name: "Widen removal of api@1.2.0 with prod" })
+      .click();
     await expect(widen(page).getByRole("alert")).toHaveText("This server cannot widen removal.");
     await expect(page.locator("body")).not.toContainText("method");
     await shot(page, "recall-widen-old");

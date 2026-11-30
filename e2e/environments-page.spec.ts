@@ -152,7 +152,9 @@ test.describe("environment object page", () => {
     await openEnvironment(page);
     await expect(page.getByRole("heading", { name: "prod", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Open plan" })).toHaveCount(0);
-    await expect((await openActions(page)).getByRole("link", { name: "Open plan" })).toBeVisible();
+    await expect(
+      (await openActions(page)).getByRole("menuitem", { name: "Open plan" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Actions" }).click();
     await expect(tabs(page).getByRole("link", { name: "Overview" })).toBeVisible();
     expect(new URL(page.url()).pathname.endsWith("/environments/prod")).toBe(true);
@@ -200,7 +202,7 @@ test.describe("environment object page", () => {
     await page.goto(app.url);
     await openEnvironment(page);
     await page.getByRole("button", { name: "Actions" }).click();
-    await page.getByRole("button", { name: "Hold delivery" }).click();
+    await page.getByRole("menuitem", { name: "Hold delivery" }).click();
     await page.getByLabel("Hold reason").fill("freeze");
     await page.getByRole("button", { name: "Hold", exact: true }).click();
     const sent = page.waitForRequest((request) =>
@@ -225,7 +227,7 @@ test.describe("environment object page", () => {
     await page.goto(app.url);
     await openEnvironment(page);
     await page.getByRole("button", { name: "Actions" }).click();
-    await page.getByRole("button", { name: "Roll back" }).click();
+    await page.getByRole("menuitem", { name: "Roll back" }).click();
     await page.getByRole("button", { name: "Roll back" }).click();
     await page.getByLabel("Reason").fill("bad canary");
     await page.getByLabel("Type prod to confirm").fill("prod");
@@ -264,12 +266,28 @@ test.describe("environment object page", () => {
     await expect(menu).toHaveCount(0);
   });
 
+  test("Actions opens from the keyboard onto menu items moved by arrow keys", async ({ page }) => {
+    app = await serveConsole(server());
+    await page.goto(app.url);
+    await openEnvironment(page);
+    await page.getByRole("button", { name: "Actions" }).focus();
+    await page.keyboard.press("Enter");
+    const items = page.getByRole("menu", { name: "Actions" }).getByRole("menuitem");
+    await expect(items.first()).toBeFocused();
+    expect(await items.count()).toBeGreaterThan(1);
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(items.first()).toBeFocused();
+    await expectDesignRules(page);
+  });
+
   test("retire from Actions keeps the current request", async ({ page }) => {
     app = await serveConsole(server());
     await page.goto(app.url);
     await openEnvironment(page);
     await page.getByRole("button", { name: "Actions" }).click();
-    await page.getByRole("button", { name: "Retire" }).click();
+    await page.getByRole("menuitem", { name: "Retire" }).click();
     await page.getByLabel("Retirement reason").fill("done");
     const sent = page.waitForRequest((request) =>
       request.url().endsWith("/environments/prod/retire"),

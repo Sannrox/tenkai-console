@@ -239,3 +239,54 @@ describe("headingCount", () => {
     expect(headingCount("6 instances")).toBe("6 instances");
   });
 });
+
+describe("ActionsMenu", () => {
+  it("lists entries as menu items, focuses the first and moves with arrow keys", async () => {
+    await act(async () => {
+      root.render(
+        <ActionsMenu
+          items={[
+            { label: "Hold delivery", onClick: () => undefined },
+            { label: "Resume", onClick: () => undefined, disabled: true },
+            { label: "Retire", onClick: () => undefined },
+          ]}
+        >
+          <ConfirmButton
+            label="Reconcile"
+            confirm="Run one tick"
+            disabled={false}
+            onConfirm={() => undefined}
+          />
+        </ActionsMenu>,
+      );
+    });
+    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="Actions"]');
+    expect(trigger?.getAttribute("aria-haspopup")).toBe("menu");
+    await act(async () => {
+      trigger?.click();
+    });
+    const menu = container.querySelector<HTMLElement>('[role="menu"]');
+    const names = [...(menu?.querySelectorAll('[role="menuitem"]') ?? [])].map(
+      (item) => item.textContent,
+    );
+    expect(names).toEqual(["Hold delivery", "Resume", "Retire", "Reconcile"]);
+    const focused = () => document.activeElement?.textContent;
+    expect(focused()).toBe("Hold delivery");
+    const press = (key: string) =>
+      act(async () => {
+        menu?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+    await press("ArrowDown");
+    expect(focused()).toBe("Retire");
+    await press("ArrowDown");
+    expect(focused()).toBe("Reconcile");
+    await press("ArrowDown");
+    expect(focused()).toBe("Hold delivery");
+    await press("ArrowUp");
+    expect(focused()).toBe("Reconcile");
+    await press("Home");
+    expect(focused()).toBe("Hold delivery");
+    await press("End");
+    expect(focused()).toBe("Reconcile");
+  });
+});

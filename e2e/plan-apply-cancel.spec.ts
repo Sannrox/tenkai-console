@@ -134,7 +134,7 @@ const serve = (world: World) =>
 const openPlan = async (page: Page, app: MockBackend) => {
   await page.goto(app.url);
   await openEnvironment(page);
-  await (await openActions(page)).getByRole("link", { name: "Open plan" }).click();
+  await (await openActions(page)).getByRole("menuitem", { name: "Open plan" }).click();
 };
 
 const section = (page: Page) => page.getByRole("region", { name: "Running apply" });

@@ -1,5 +1,8 @@
 import {
+  Children,
+  cloneElement,
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -8,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { objectKey, useSaved, type ObjectKind, type SavedObject } from "./saved";
@@ -52,6 +56,32 @@ export const Notice = ({
 );
 
 const ActionsArm = createContext<((delta: 1 | -1) => void) | null>(null);
+
+/** "menuitem" inside the corner Actions menu; rows elsewhere keep their native role. */
+const MenuRole = createContext<"menuitem" | undefined>(undefined);
+
+/** Gives the links and controls it wraps the menu-item role inside Actions; elsewhere they keep their own. */
+export const MenuItem = ({ children }: { children: ReactNode }) => {
+  const role = useContext(MenuRole);
+  if (role === undefined) {
+    return children;
+  }
+  return Children.map(children, (child) =>
+    isValidElement<{ role?: string }>(child) ? cloneElement(child, { role }) : child,
+  );
+};
+
+/** Enabled menu items in DOM order, the stops for arrow-key movement. */
+const menuItems = (root: HTMLElement | null) =>
+  Array.from(root?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []);
+
+/** Where an arrow, Home or End key moves focus among `count` items. */
+const MENU_STEP: Record<string, (index: number, count: number) => number> = {
+  ArrowDown: (index, count) => (index + 1) % count,
+  ArrowUp: (index, count) => (index - 1 + count) % count,
+  Home: () => 0,
+  End: (_index, count) => count - 1,
+};
 
 export type ActionItem = {
   label: string;
@@ -136,6 +166,7 @@ export const ConfirmButton = ({
 }) => {
   const [armed, setArmed] = useState(false);
   const report = useContext(ActionsArm);
+  const role = useContext(MenuRole);
   useEffect(() => {
     if (!report || !armed) {
       return () => undefined;
@@ -148,6 +179,7 @@ export const ConfirmButton = ({
       return (
         <button
           type="button"
+          role={role}
           disabled={disabled}
           className={MENU_ITEM}
           onClick={() => setArmed(true)}
@@ -160,6 +192,7 @@ export const ConfirmButton = ({
       <>
         <button
           type="button"
+          role={role}
           disabled={disabled}
           className={`${MENU_ITEM} bg-primary text-surface`}
           onClick={() => {
@@ -169,7 +202,12 @@ export const ConfirmButton = ({
         >
           {confirm}
         </button>
-        <button type="button" className={`${MENU_ITEM} text-muted`} onClick={() => setArmed(false)}>
+        <button
+          type="button"
+          role={role}
+          className={`${MENU_ITEM} text-muted`}
+          onClick={() => setArmed(false)}
+        >
           Cancel
         </button>
       </>
@@ -271,6 +309,23 @@ export const ActionsMenu = ({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+  const list = useRef<HTMLDivElement>(null);
+  // Opening puts focus on the first enabled item.
+  useEffect(() => {
+    if (open) {
+      menuItems(list.current)[0]?.focus();
+    }
+  }, [open]);
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = MENU_STEP[event.key];
+    const stops = menuItems(list.current);
+    if (step === undefined || stops.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    const index = stops.findIndex((stop) => stop === document.activeElement);
+    stops[step(index, stops.length)]?.focus();
+  };
   const report = useCallback((delta: 1 | -1) => {
     setArmed((count) => Math.max(0, count + delta));
   }, []);
@@ -294,6 +349,7 @@ export const ActionsMenu = ({
         <Button
           ref={trigger}
           variant="ghost"
+          aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Actions"
           data-needed={mark ? "true" : undefined}
@@ -310,7 +366,10 @@ export const ActionsMenu = ({
         </Button>
         {open && (
           <div
+            ref={list}
             role="menu"
+            aria-label="Actions"
+            onKeyDown={onMenuKeyDown}
             className="absolute right-0 z-10 mt-1 min-w-44 border border-line bg-page p-1 text-xs"
           >
             {status !== undefined && (
@@ -322,6 +381,7 @@ export const ActionsMenu = ({
               <button
                 key={item.label}
                 type="button"
+                role="menuitem"
                 disabled={item.disabled}
                 className={MENU_ITEM}
                 onClick={() => {
@@ -332,7 +392,7 @@ export const ActionsMenu = ({
                 {item.label}
               </button>
             ))}
-            {children}
+            <MenuRole.Provider value="menuitem">{children}</MenuRole.Provider>
           </div>
         )}
       </div>

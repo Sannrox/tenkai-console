@@ -43,6 +43,7 @@ import {
   Notice,
   ObjectPage,
   headingCount,
+  MenuItem,
   menuItemClass,
   tabClass,
 } from "../ui/kit";
@@ -374,13 +375,15 @@ const LoadedPage = ({
           status={unknown ? UNKNOWN_OUTCOME : undefined}
           items={actionItems}
         >
-          <Link
-            to="/environments/$environment/plan"
-            params={{ environment: report.name }}
-            className={`${menuItemClass} no-underline`}
-          >
-            Open plan
-          </Link>
+          <MenuItem>
+            <Link
+              to="/environments/$environment/plan"
+              params={{ environment: report.name }}
+              className={`${menuItemClass} no-underline`}
+            >
+              Open plan
+            </Link>
+          </MenuItem>
         </ActionsMenu>
       }
       properties={[
