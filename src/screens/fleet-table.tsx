@@ -12,6 +12,9 @@ const TEXT: Record<Tone, string> = {
 
 const th = "border-b border-line px-3.5 py-2 text-left font-medium whitespace-nowrap text-muted";
 const td = "h-8 border-b border-line px-3.5 py-0 align-middle whitespace-nowrap overflow-hidden";
+// Long names wrap inside the column instead of widening the table; the row grows.
+const nameTd =
+  "h-8 min-w-32 border-b border-line px-3.5 py-1.5 align-middle font-semibold wrap-anywhere";
 
 /**
  * Environments table from bulk fleet rows (issue #45 pick A). Environments the
@@ -117,7 +120,7 @@ export const FleetTable = ({
                   onClick={onSelect ? () => onSelect(row.name) : undefined}
                   className={`h-8 ${onSelect ? "cursor-pointer" : ""} ${row.name === selected ? "bg-selected" : ""}`}
                 >
-                  <td className={`${td} font-semibold`}>{row.name}</td>
+                  <td className={nameTd}>{row.name}</td>
                   <td className={`${td} ${TEXT[row.statusTone]}`}>{row.status}</td>
                   <td className={`${td} font-mono`}>{row.release}</td>
                   <td className={`${td} ${TEXT[row.healthTone]}`}>{row.health}</td>
