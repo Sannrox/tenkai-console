@@ -24,7 +24,7 @@ import {
   useManagementCall,
   type Outcome,
 } from "../management/use-management";
-import { Button, Card, ConfirmButton, Notice } from "../ui/kit";
+import { Button, Card, ConfirmButton, MenuItem, Notice } from "../ui/kit";
 import { EnvironmentLink, RunnerLink } from "./object-link";
 
 const th = "border-b border-line px-3.5 py-2 text-left font-medium whitespace-nowrap text-muted";
@@ -351,9 +351,11 @@ export const Revoke = ({ row, token }: { row: RunnerRow; token: string }) => {
           />
         </>
       ) : (
-        <Button variant="ghost" onClick={() => setOpen(true)}>
-          Revoke
-        </Button>
+        <MenuItem>
+          <Button variant="ghost" onClick={() => setOpen(true)}>
+            Revoke
+          </Button>
+        </MenuItem>
       )}
       {revoke.outcome && <Notice tone={revoke.outcome.tone}>{revoke.outcome.text}</Notice>}
     </div>

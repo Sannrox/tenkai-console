@@ -211,7 +211,7 @@ const pasteAndApply = async (page: import("@playwright/test").Page) => {
 const openPlan = async (page: import("@playwright/test").Page, app: MockBackend) => {
   await page.goto(app.url);
   await openEnvironment(page);
-  await (await openActions(page)).getByRole("link", { name: "Open plan" }).click();
+  await (await openActions(page)).getByRole("menuitem", { name: "Open plan" }).click();
 };
 
 const steps = (page: import("@playwright/test").Page) =>
