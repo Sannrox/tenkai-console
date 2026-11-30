@@ -61,6 +61,7 @@ import {
 import { Runtime } from "./environment-runtime";
 import { EnvironmentStopStart } from "./environment-stop";
 import { Migrations } from "./migrations";
+import { ShortPlanId } from "./object-link";
 
 const EnvironmentDelivery = lazy(() => import("./environment-delivery"));
 const EnvironmentDependencies = lazy(() => import("./environment-dependencies"));
@@ -540,7 +541,7 @@ const LoadedPage = ({
               </span>
               {pendingApproval && report.latest_plan ? (
                 <span className="text-warning">
-                  {report.latest_plan.id.split(":").at(-1)} needs approval
+                  <ShortPlanId id={report.latest_plan.id} /> needs approval
                 </span>
               ) : null}
             </p>

@@ -230,7 +230,10 @@ test.describe("object pages at desktop width", () => {
     await expect(page.getByRole("heading", { name: "prod", exact: true })).toBeVisible();
     await shot(page, "env-working");
     await expect(page.getByRole("link", { name: "api", exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "tenkai:plan:1" })).toBeVisible();
+    // Linked shows the short plan id; the full id is its hover title.
+    await expect(
+      page.getByRole("link").filter({ has: page.getByTitle("tenkai:plan:1") }),
+    ).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: "api", exact: true }).first().click();
     await expect(page.getByRole("heading", { name: "api", exact: true })).toBeVisible();
     expect(new URL(page.url()).pathname.endsWith("/products/api")).toBe(true);
