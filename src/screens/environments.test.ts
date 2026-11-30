@@ -44,4 +44,12 @@ describe("landingStatus", () => {
     expect(landingStatus({ ...base, rows: 2, behind: 1 })).toBe("2 environments, 1 behind");
     expect(landingStatus({ ...base, rows: 12, behind: 0 })).toBe("12 environments, all current");
   });
+
+  it("says one environment in the singular", () => {
+    expect(landingStatus({ ...base, rows: 1, behind: 0 })).toBe("1 environment, all current");
+    expect(landingStatus({ ...base, rows: 1, behind: 1 })).toBe("1 environment, 1 behind");
+    expect(landingStatus({ ...base, rows: 1, unknown: true })).toBe(
+      "1 environment · outcome unknown",
+    );
+  });
 });

@@ -29,11 +29,12 @@ export const landingStatus = ({
   if (loading) {
     return "Loading";
   }
+  const count = `${rows} ${rows === 1 ? "environment" : "environments"}`;
   if (unknown) {
-    return headingCount(`${rows} environments`, "unknown");
+    return headingCount(count, "unknown");
   }
   if (error && rows > 0) {
-    return headingCount(`${rows} environments`, "incomplete");
+    return headingCount(count, "incomplete");
   }
   if (rows === 0) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
@@ -44,9 +45,7 @@ export const landingStatus = ({
     }
     return "No environments yet.";
   }
-  return behind > 0
-    ? `${rows} environments, ${behind} behind`
-    : `${rows} environments, all current`;
+  return behind > 0 ? `${count}, ${behind} behind` : `${count}, all current`;
 };
 
 /**
