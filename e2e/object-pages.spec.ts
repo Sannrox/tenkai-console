@@ -269,6 +269,27 @@ test.describe("object pages at desktop width", () => {
     await shot(page, "plan-from-release");
   });
 
+  test("Recent lists only objects that exist", async ({ page }) => {
+    app = await serveConsole(server());
+    // A cold load: the page renders before the release catalog answers.
+    await page.goto(`${app.url}products/nope`);
+    await expect(page.getByText("No product named nope.")).toBeVisible();
+    for (const [path, heading] of [
+      ["releases/api/9.9.9", "api@9.9.9"],
+      ["products/api", "api"],
+    ] as const) {
+      await page.evaluate((to) => {
+        history.pushState({}, "", to);
+        dispatchEvent(new PopStateEvent("popstate"));
+      }, new URL(path, app.url).pathname);
+      await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    }
+    const recent = page.getByLabel("Recent");
+    await expect(recent.getByRole("link", { name: "api", exact: true })).toBeVisible();
+    await expect(recent).not.toContainText("nope");
+    await expect(recent).not.toContainText("9.9.9");
+  });
+
   test("runner and finding pages keep current revoke and waiver routes", async ({ page }) => {
     app = await serveConsole(server());
     await signIn(page, app.url);

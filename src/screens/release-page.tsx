@@ -80,7 +80,8 @@ export const ReleasePage = () => {
 
   return (
     <ObjectPage
-      kind="Release"
+      // No kind, so no pin or Recent entry, until the catalog confirms the release.
+      kind={catalog.isPending ? undefined : "Release"}
       name={spec}
       status={
         delivery.channelsLoading && recall.data === undefined
