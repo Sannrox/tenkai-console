@@ -5,11 +5,9 @@ import { collectReleasePages } from "./releases";
 import type { SearchCatalog } from "./search";
 import { useDelivery } from "./use-delivery";
 
-/** The list catalogs Search and quick search already share with those screens. */
-export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
-  const delivery = useDelivery(token);
-  const enabled = token !== undefined;
-  const releases = useQuery({
+/** Every published release, all pages; Search and the object pages share it. */
+export const useReleaseCatalog = (token: string | undefined) =>
+  useQuery({
     queryKey: ["releases", token],
     queryFn: () =>
       collectReleasePages((cursor) => {
@@ -18,9 +16,15 @@ export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
           : "v1/releases?limit=100";
         return request<ReleasePage>(query, { token });
       }),
-    enabled,
+    enabled: token !== undefined,
     retry: false,
   });
+
+/** The list catalogs Search and quick search already share with those screens. */
+export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
+  const delivery = useDelivery(token);
+  const enabled = token !== undefined;
+  const releases = useReleaseCatalog(token);
   const runners = useQuery({
     queryKey: ["runners", token],
     queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),

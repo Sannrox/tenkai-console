@@ -18,3 +18,17 @@ export const collectReleasePages = async (
   }
   throw new Error("v1/releases: catalog exceeds 100 pages");
 };
+
+/**
+ * Whether the release catalog lists a product, or one release of it with
+ * `version`. `undefined` until the catalog has loaded: product-scoped reads
+ * answer 200 for unknown products, so only the catalog tells.
+ */
+export const inCatalog = (
+  page: ReleasePage | undefined,
+  product: string,
+  version?: string,
+): boolean | undefined =>
+  page?.items.some(
+    (item) => item.product === product && (version === undefined || item.version === version),
+  );

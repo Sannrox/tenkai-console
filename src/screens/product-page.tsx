@@ -7,9 +7,11 @@ import { useSession } from "../auth/session";
 import { channelMatrix, fleetTableRows } from "../delivery/configuration";
 import { recallEvents } from "../delivery/exposure";
 import { fetchProductRouting, ownerLine } from "../delivery/owners";
+import { inCatalog } from "../delivery/releases";
 import { useDelivery, useEnvironmentInspect } from "../delivery/use-delivery";
+import { useReleaseCatalog } from "../delivery/use-search-catalog";
 import { useManagementCall } from "../management/use-management";
-import { ActionsMenu, Card, ObjectPage, tabClass } from "../ui/kit";
+import { ActionsMenu, Card, Notice, ObjectPage, tabClass } from "../ui/kit";
 import { td, th } from "../ui/posture";
 import { ActionPanel } from "./environment-object";
 import { EnvironmentLink, LinkedList, PlanLink, ReleaseLink } from "./object-link";
@@ -52,6 +54,7 @@ export const ProductPage = () => {
     enabled: token !== undefined,
     retry: false,
   });
+  const releaseCatalog = useReleaseCatalog(token);
   const events = useQuery({
     queryKey: ["events", token],
     queryFn: () => request<ChangeEventPage>("v1/events?limit=100", { token }),
@@ -127,6 +130,15 @@ export const ProductPage = () => {
   ];
   const needed = recalled.size > 0;
   const unknown = publish.outcome?.tone === "unknown" || recall.outcome?.tone === "unknown";
+
+  // No releases and no channel: an unknown product. No pin, no writes.
+  if (inCatalog(releaseCatalog.data, product) === false && channels.length === 0) {
+    return (
+      <ObjectPage name={product}>
+        <Notice tone="bad">No product named {product}.</Notice>
+      </ObjectPage>
+    );
+  }
 
   return (
     <ObjectPage
