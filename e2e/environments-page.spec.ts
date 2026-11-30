@@ -247,6 +247,23 @@ test.describe("environment object page", () => {
     await expectDesignRules(page);
   });
 
+  test("Actions closes on Escape and outside click", async ({ page }) => {
+    app = await serveConsole(server());
+    await page.goto(app.url);
+    await openEnvironment(page);
+    const trigger = page.getByRole("button", { name: "Actions" });
+    const menu = page.getByRole("menu");
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(menu).toHaveCount(0);
+  });
+
   test("retire from Actions keeps the current request", async ({ page }) => {
     app = await serveConsole(server());
     await page.goto(app.url);

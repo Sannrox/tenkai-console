@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ComponentProps,
@@ -243,6 +244,33 @@ export const ActionsMenu = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [armed, setArmed] = useState(0);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Menu-button behavior: an outside press or Escape closes, and Escape
+  // returns focus to the trigger.
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
   const report = useCallback((delta: 1 | -1) => {
     setArmed((count) => Math.max(0, count + delta));
   }, []);
@@ -262,8 +290,9 @@ export const ActionsMenu = ({
   }
   return (
     <ActionsArm.Provider value={report}>
-      <div className="relative">
+      <div ref={menu} className="relative">
         <Button
+          ref={trigger}
           variant="ghost"
           aria-expanded={open}
           aria-label="Actions"
