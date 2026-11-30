@@ -148,6 +148,41 @@ describe("ActionsMenu", () => {
     expect(sent).toEqual(["tick"]);
   });
 
+  const openMenu = async () => {
+    await act(async () => {
+      root.render(<ActionsMenu items={[{ label: "Retry", onClick: () => undefined }]} />);
+    });
+    const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Actions"]');
+    await act(async () => {
+      trigger?.click();
+    });
+    expect(container.querySelector("[role='menu']")).toBeTruthy();
+    return trigger;
+  };
+  const press = (target: EventTarget, init: KeyboardEventInit) =>
+    act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ...init }));
+    });
+  const pointerDown = (target: EventTarget) =>
+    act(async () => {
+      target.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    });
+
+  it("closes on Escape and returns focus to the trigger", async () => {
+    const trigger = await openMenu();
+    await press(document.body, { key: "Escape" });
+    expect(container.querySelector("[role='menu']")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("closes on a press outside the menu, not inside it", async () => {
+    await openMenu();
+    await pointerDown(container.querySelector("[role='menu'] button")!);
+    expect(container.querySelector("[role='menu']")).toBeTruthy();
+    await pointerDown(document.body);
+    expect(container.querySelector("[role='menu']")).toBeNull();
+  });
+
   it("puts the unknown sentence in the menu as a status line", async () => {
     await act(async () => {
       root.render(
