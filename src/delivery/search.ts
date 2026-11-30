@@ -23,9 +23,13 @@ export type SearchCatalog = {
 
 const has = (value: string, needle: string) => value.toLowerCase().includes(needle);
 
+/** Plan ids have this prefix; the server looks plans up by full id only. */
+const PLAN_ID_PREFIX = "tenkai:plan:";
+
 /**
  * Name search over the same list catalogs the screens already load. A plan
- * is not listed; a single-token query is offered as an exact plan id.
+ * is not listed; a single-token query shaped like a plan id is offered as
+ * that exact plan. Anything else, short plan ids included, would dead-end.
  */
 export const searchHits = (query: string, catalog: SearchCatalog): SearchHit[] => {
   const needle = query.trim().toLowerCase();
@@ -97,7 +101,7 @@ export const searchHits = (query: string, catalog: SearchCatalog): SearchHit[] =
     }
   }
   const exact = query.trim();
-  if (!/\s/.test(exact)) {
+  if (exact.startsWith(PLAN_ID_PREFIX) && !/\s/.test(exact)) {
     hits.push({
       kind: "plan",
       key: `plan:${exact}`,
