@@ -329,6 +329,34 @@ describe("fleet attention", () => {
       environment: "prod",
     });
   });
+
+  it("clears failures a later apply in the same environment resolved, one item per environment", () => {
+    const event = (
+      cursor: number,
+      kind: "target_failed" | "plan_applied",
+      environment: string,
+    ) => ({
+      cursor: String(cursor),
+      kind,
+      occurred_at: cursor,
+      resource: `tenkai:plan:${cursor}`,
+      environment,
+    });
+    const items = fleetAttention({
+      events: [
+        event(1, "target_failed", "prod"),
+        event(2, "target_failed", "prod"),
+        event(3, "target_failed", "prod"),
+        event(4, "plan_applied", "prod"),
+        event(5, "plan_applied", "edge"),
+        event(6, "target_failed", "edge"),
+        event(7, "target_failed", "edge"),
+      ],
+    });
+    expect(items.map((item) => [item.key, item.title, item.environment])).toEqual([
+      ["event:edge", "tenkai:plan:7", "edge"],
+    ]);
+  });
 });
 
 describe("visible range", () => {

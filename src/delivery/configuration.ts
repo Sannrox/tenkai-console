@@ -168,7 +168,10 @@ export const fleetAttention = (source: AttentionSources): FleetAttention[] => {
     }
   }
   const recalled = new Set<string>();
-  const failed = new Set<string>();
+  // Newest first, an apply settles an environment: a successful apply records
+  // plan_applied and a failed one target_failed, never both. Events name no
+  // instance, so one item per environment shows its newest failed plan.
+  const settled = new Set<string>();
   for (const event of [...(source.events ?? [])].toReversed()) {
     if (event.kind === "release_recalled") {
       if (recalled.has(event.resource)) {
@@ -185,12 +188,15 @@ export const fleetAttention = (source: AttentionSources): FleetAttention[] => {
         ...(event.environment === undefined ? {} : { environment: event.environment }),
         release: event.resource,
       });
+    } else if (event.kind === "plan_applied" && event.environment !== undefined) {
+      settled.add(event.environment);
     } else if (event.kind === "target_failed") {
-      const id = `${event.environment ?? ""}:${event.resource}`;
-      if (failed.has(id)) {
+      // A failure without an environment cannot be settled; it keys on its plan.
+      const id = event.environment ?? `:${event.resource}`;
+      if (settled.has(id)) {
         continue;
       }
-      failed.add(id);
+      settled.add(id);
       items.push({
         tone: "bad",
         kind: "event",
