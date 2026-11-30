@@ -290,3 +290,22 @@ describe("ActionsMenu", () => {
     expect(focused()).toBe("Reconcile");
   });
 });
+
+describe("ActionsMenu pick", () => {
+  it("returns focus to Actions when the picked item acts at once", async () => {
+    let retried = 0;
+    await act(async () => {
+      root.render(<ActionsMenu items={[{ label: "Retry", onClick: () => (retried += 1) }]} />);
+    });
+    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="Actions"]');
+    await act(async () => {
+      trigger?.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[role="menuitem"]')?.click();
+    });
+    expect(retried).toBe(1);
+    expect(container.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+});
