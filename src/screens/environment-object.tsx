@@ -8,6 +8,7 @@ import { instanceName, withHealth } from "../delivery/instances";
 import { holdLine, isHeldFailedTarget, productHasActivePlan } from "../delivery/model";
 import { DOWNGRADE_NOTICE, previousRelease, rollbackConfirmed } from "../delivery/rollback";
 import { useEnvironmentHold } from "../delivery/use-delivery";
+import { needsApproval, withdrawn } from "../plan/withdraw";
 import { Button } from "../ui/kit";
 import { HoldRows, SubscriptionHold } from "./environment-hold";
 import { HealthChecks } from "./health-checks";
@@ -131,7 +132,7 @@ export const PlansTable = ({ report }: { report: EnvironmentInspectReport }) => 
   if (!plan) {
     return <p className="m-0 text-xs text-muted">none</p>;
   }
-  const pending = plan.approval?.source === "required" || plan.state === "blocked";
+  const pending = needsApproval(plan);
   return (
     <table className="w-full border-collapse text-xs">
       <thead>
@@ -148,7 +149,7 @@ export const PlansTable = ({ report }: { report: EnvironmentInspectReport }) => 
             </PlanLink>
           </td>
           <td className={`${td} ${pending ? "text-warning" : ""}`}>
-            {pending ? "pending approval" : plan.state}
+            {pending ? "pending approval" : withdrawn(plan) ? "withdrawn" : plan.state}
           </td>
         </tr>
       </tbody>

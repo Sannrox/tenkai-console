@@ -32,7 +32,7 @@ import {
   detailPreview,
 } from "../delivery/history";
 import { planSummary } from "../delivery/model";
-import { failure } from "../management/use-management";
+import { failure, UNKNOWN_OUTCOME } from "../management/use-management";
 import { approvalCopy, shownDigest } from "../plan/approval";
 import { quorumMatrix, quorumStatus } from "../plan/quorum";
 import {
@@ -44,6 +44,7 @@ import {
   signCommand,
 } from "../plan/requests";
 import { rollbackHoldChoice, rollbackOnly } from "../plan/rollback-hold";
+import { withdrawn } from "../plan/withdraw";
 import { ActionsMenu, Button, Card, ObjectPage } from "../ui/kit";
 import { ApplyCancel } from "./apply-cancel";
 import { ApprovalBrief } from "./approval-brief";
@@ -51,6 +52,7 @@ import { ArtifactAvailability } from "./artifact-availability";
 import { ConfigPresets } from "./config-presets";
 import { EnvironmentOverlays } from "./environment-overlays";
 import { EnvironmentLink, LinkedList, ProductLink, planLinks } from "./object-link";
+import { usePlanWithdraw } from "./plan-withdraw";
 import { RollbackHold } from "./rollback-hold";
 import { TargetChanges } from "./target-changes";
 
@@ -141,6 +143,8 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
   const generation = data ? expectedGeneration(data.lease) : 0;
   const env = encodeURIComponent(environment);
   const awaiting = plan?.state === "computed" || plan?.state === "blocked";
+  const withdraw = usePlanWithdraw(token, environment, plan);
+  const shownState = withdrawn(plan) ? "withdrawn" : plan?.state;
   const unhealthy =
     data?.subscriptions.filter((subscription) => subscription.state === "unhealthy") ?? [];
   const drift =
@@ -170,11 +174,12 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
           kind="Plan"
           name={plan ? planSummary(plan) : "No plan"}
           id={environment}
-          status={plan?.state}
+          status={shownState}
           actions={
             plan?.state !== "running" ? (
               <ActionsMenu
                 needed={drift && !awaiting}
+                status={withdraw.unknown ? UNKNOWN_OUTCOME : undefined}
                 items={[
                   {
                     label: plan ? "Plan again" : "Plan",
@@ -185,6 +190,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
                         body: planBody(environment, generation),
                       }),
                   },
+                  ...(withdraw.item ? [withdraw.item] : []),
                 ]}
               />
             ) : undefined
@@ -200,6 +206,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
           linked={<LinkedList items={planLinks(environment, plan?.steps)} />}
           main={
             <>
+              {withdraw.panel}
               {plan && <ApprovalBrief plan={plan} />}
               {plan && <ArtifactAvailability plan={plan} />}
               {plan && <ConfigPresets plan={plan} />}
@@ -210,7 +217,9 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
                     const reached = STRIP.indexOf(plan.state as (typeof STRIP)[number]);
                     const label =
                       step === "succeeded" && plan.state === "failed"
-                        ? "Failed"
+                        ? withdrawn(plan)
+                          ? "Withdrawn"
+                          : "Failed"
                         : step === "computed" && plan.state === "blocked"
                           ? "Blocked"
                           : step[0]?.toUpperCase() + step.slice(1);
@@ -273,7 +282,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
                     <dd
                       className={`m-0 ${awaiting ? "text-warning" : plan?.state === "failed" ? "text-danger" : ""}`}
                     >
-                      {plan?.state ?? "none"}
+                      {shownState ?? "none"}
                     </dd>
                     <dt className="text-muted">held</dt>
                     <dd className="m-0">{plan?.status_detail || "nothing reported"}</dd>
