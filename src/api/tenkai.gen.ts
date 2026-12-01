@@ -1,4 +1,4 @@
-// Generated from Sannrox/tenkai commit 313ab89efc1ddc9f37b22176ccccb2de11219cce tenkai-http-v1.schema.json (sha256 724d8ee011746f2969de65a322081adbcbd64053e2498ebc0d6e0f74530a06c8, contract tenkai.http.v1).
+// Generated from Sannrox/tenkai commit ea60b4ab1013a20516eed8aa38eea00c21170d0d tenkai-http-v1.schema.json (sha256 768ed4f91c153b3937d13dab6eb10de6557f4369b321f243253ed8618fb530a5, contract tenkai.http.v1).
 // Do not edit: run `pnpm api:gen`.
 
 /**
@@ -872,6 +872,7 @@ WebhookDelivery?: WebhookDelivery
 WebhookDeliveryPage?: WebhookDeliveryPage
 WebhookEndpoint?: WebhookEndpoint
 WebhookEvent?: WebhookEvent
+WithdrawRequest?: WithdrawRequest
 }
 /**
  * Plan recording a matching live workload as deployed without mutating it (#1082).
@@ -4681,7 +4682,7 @@ receipts: CheckpointReceipt[]
 status: MigrationStatus
 }
 /**
- * Chisei → Tenkai evaluation result for the same identity.
+ * Signed evaluation result pushed to Tenkai for the same identity.
  * 
  * This interface was referenced by `TenkaiHttpV1`'s JSON-Schema
  * via the `definition` "ModelEvaluationEvidence".
@@ -6174,6 +6175,20 @@ url: string
 export interface WebhookDeliveryPage {
 items: WebhookDelivery[]
 next_cursor?: string
+}
+/**
+ * Withdraw a plan that has not started, with the reason its status
+ * records (#1606). It names no fencing generation: the plan's state and the
+ * environment lease guard it, and a repeat returns the same outcome.
+ * 
+ * This interface was referenced by `TenkaiHttpV1`'s JSON-Schema
+ * via the `definition` "WithdrawRequest".
+ */
+export interface WithdrawRequest {
+environment: string
+operation: string
+reason: string
+version: number
 }
 
 export const TENKAI_CONTRACT = "tenkai.http.v1";

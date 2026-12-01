@@ -35,6 +35,7 @@ import {
   rollbackBody,
   subscribeBody,
 } from "../plan/requests";
+import { needsApproval } from "../plan/withdraw";
 import {
   ActionsMenu,
   Button,
@@ -63,6 +64,7 @@ import { Runtime } from "./environment-runtime";
 import { EnvironmentStopStart } from "./environment-stop";
 import { Migrations } from "./migrations";
 import { ShortPlanId } from "./object-link";
+import { usePlanWithdraw } from "./plan-withdraw";
 
 const EnvironmentDelivery = lazy(() => import("./environment-delivery"));
 const EnvironmentDependencies = lazy(() => import("./environment-dependencies"));
@@ -263,8 +265,8 @@ const LoadedPage = ({
   const showAdopt =
     unmanaged.length > 0 ||
     Boolean(report.latest_plan?.steps?.some((step) => step.action === "adopt"));
-  const pendingApproval =
-    report.latest_plan?.approval?.source === "required" || report.latest_plan?.state === "blocked";
+  const pendingApproval = needsApproval(report.latest_plan);
+  const withdraw = usePlanWithdraw(token, report.name, report.latest_plan);
   const instanceNames = [
     ...new Set(report.subscriptions.map((subscription) => instanceName(subscription))),
   ];
@@ -342,6 +344,7 @@ const LoadedPage = ({
       ? [{ label: "Roll back", onClick: () => setAction("rollback") }]
       : []),
     ...(retire.allowed ? [{ label: "Retire", onClick: () => setAction("retire") }] : []),
+    ...(withdraw.item ? [withdraw.item] : []),
     ...(incomplete
       ? [
           {
@@ -356,7 +359,8 @@ const LoadedPage = ({
   const unknown =
     hold.outcome?.tone === "unknown" ||
     rollback.outcome?.tone === "unknown" ||
-    retire.outcome?.tone === "unknown";
+    retire.outcome?.tone === "unknown" ||
+    withdraw.unknown;
   const heading = unknown
     ? "outcome unknown"
     : incomplete
@@ -424,6 +428,7 @@ const LoadedPage = ({
       }
     >
       <>
+        {withdraw.panel}
         {action === "hold" && hold.allowed && (
           <ActionPanel>
             {report.delivery_hold ? (
