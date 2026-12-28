@@ -64,9 +64,9 @@ export const fetchPace = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<PaceLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(pacePath(target), { token }, fetcher);
+    const progress = await request(PaceProgress, pacePath(target), { token }, fetcher);
+    return { kind: "ok", progress };
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 404) {
@@ -81,8 +81,6 @@ export const fetchPace = async (
     }
     return { kind: "error" };
   }
-  const value = PaceProgress(raw);
-  return value instanceof type.errors ? { kind: "error" } : { kind: "ok", progress: value };
 };
 
 const UNITS = [

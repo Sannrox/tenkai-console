@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { AdvisoryFeedStatus, ReleasePage, RuntimeRunnerList } from "../api/tenkai.gen";
+import { AdvisoryFeedStatus, ReleasePage, RuntimeRunnerList } from "../api/tenkai.gen";
 import { collectReleasePages } from "./releases";
 import type { SearchCatalog } from "./search";
 import { useDelivery } from "./use-delivery";
@@ -14,7 +14,7 @@ export const useReleaseCatalog = (token: string | undefined) =>
         const query = cursor
           ? `v1/releases?limit=100&cursor=${encodeURIComponent(cursor)}`
           : "v1/releases?limit=100";
-        return request<ReleasePage>(query, { token });
+        return request(ReleasePage, query, { token });
       }),
     enabled: token !== undefined,
     retry: false,
@@ -27,13 +27,13 @@ export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
   const releases = useReleaseCatalog(token);
   const runners = useQuery({
     queryKey: ["runners", token],
-    queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),
+    queryFn: () => request(RuntimeRunnerList, "v1/runners", { token }),
     enabled,
     retry: false,
   });
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled,
     retry: false,
   });

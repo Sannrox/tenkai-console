@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { ManagementLifecycleResult } from "../api/tenkai.gen";
+import { ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import { isReleaseSpec } from "../management/catalog";
 import {
@@ -26,7 +26,7 @@ const message = (result: ManagementLifecycleResult) => result.message;
  * reason, never retried. The editor is hidden without management.
  */
 const ReleaseLabels = ({ token, release: locked }: { token: string; release?: string }) => {
-  const call = useManagementCall(token, "fleet", "management", message);
+  const call = useManagementCall(ManagementLifecycleResult, token, "fleet", "management", message);
   const me = useAuthSession(token);
   const [typed, setRelease] = useState("");
   const [key, setKey] = useState("");

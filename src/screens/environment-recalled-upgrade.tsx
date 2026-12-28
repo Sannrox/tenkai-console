@@ -2,9 +2,9 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { request } from "../api/http";
-import type {
+import {
   AdvisoryFeedStatus,
-  EnvironmentInspectReport,
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
 } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
@@ -43,7 +43,7 @@ export const RecalledUpgrade = ({
   const targets = [...new Set(fixes.map((fix) => fix.target))];
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled: targets.length > 0,
     retry: false,
   });
@@ -58,6 +58,7 @@ export const RecalledUpgrade = ({
   const me = useAuthSession(token);
   const grants = me.data?.capabilities;
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     `environment:${report.name}`,
     "management",

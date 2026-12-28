@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type {
+import {
   ManagementLifecycleResult,
-  MatchedExposure,
-  WaiverCategory,
-  WaiverScopeKind,
+  type MatchedExposure,
+  type WaiverCategory,
+  type WaiverScopeKind,
 } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import {
@@ -38,8 +38,14 @@ const describe = (result: ManagementLifecycleResult): string => result.message;
  * or after a credential refusal, confirmed once per send, never retried.
  */
 export const Findings = ({ token, matches }: { token: string; matches: MatchedExposure[] }) => {
-  const set = useManagementCall(token, "fleet", "management", describe);
-  const clear = useManagementCall(token, "fleet", "management", describe);
+  const set = useManagementCall(ManagementLifecycleResult, token, "fleet", "management", describe);
+  const clear = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    "fleet",
+    "management",
+    describe,
+  );
   const me = useAuthSession(token);
   const grants = me.data?.capabilities;
   const permitted =

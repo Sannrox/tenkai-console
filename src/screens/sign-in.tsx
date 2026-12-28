@@ -152,7 +152,8 @@ const TokenForm = () => {
     event.preventDefault();
     setError(undefined);
     try {
-      await request("v1/fleet/status", { token });
+      // Only the status counts: a body this console cannot read is still an accepted token.
+      await request(() => null, "v1/fleet/status", { token });
       signIn({
         kind: "token",
         accessToken: token,

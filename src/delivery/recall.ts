@@ -111,18 +111,14 @@ export const fetchRecall = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<RecallLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(recallPath(release), { token }, fetcher);
+    const value = await request(RecallView, recallPath(release), { token }, fetcher);
+    return { kind: "ok", value };
   } catch (error) {
     return error instanceof ApiError && error.status === 404
       ? { kind: "not-recalled" }
       : failedLoad(error);
   }
-  const value = RecallView(raw);
-  return value instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value };
 };
 
 /**
@@ -135,14 +131,11 @@ export const fetchRecallRanges = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<RecallRange[]> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(recallRangesPath(product), { token }, fetcher);
+    return (await request(RecallRangePage, recallRangesPath(product), { token }, fetcher)).items;
   } catch {
     return [];
   }
-  const page = RecallRangePage(raw);
-  return page instanceof type.errors ? [] : page.items;
 };
 
 /** Environments named in a widen field, comma or whitespace separated. */

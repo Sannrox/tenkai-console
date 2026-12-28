@@ -1,10 +1,10 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
-import type {
-  DeliveryHold,
-  DeliveryHoldView,
-  EnvironmentInspectReport,
+import {
+  type DeliveryHold,
+  type DeliveryHoldView,
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
 } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
@@ -46,8 +46,20 @@ export const SubscriptionHold = ({
   token: string;
 }) => {
   const envScope = `environment:${report.name}` as const;
-  const release = useManagementCall(token, "fleet", "management", message);
-  const retry = useManagementCall(token, envScope, "management", message);
+  const release = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    "fleet",
+    "management",
+    message,
+  );
+  const retry = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    envScope,
+    "management",
+    message,
+  );
   const generation = expectedGeneration(report.lease);
   const [retryReason, setRetryReason] = useState("");
   const stoppedReason = upgradeHeldReason(error);

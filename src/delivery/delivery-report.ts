@@ -113,17 +113,15 @@ export const fetchReport = async (
   query: ReportQuery = {},
   fetcher: typeof fetch = fetch,
 ): Promise<ReportLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(reportPath(environment, query), { token }, fetcher);
+    const value = await request(parseReport, reportPath(environment, query), { token }, fetcher);
+    return { kind: "ok", value };
   } catch (error) {
     if (error instanceof ApiError) {
       return visibleError(error);
     }
     return { kind: "error", message: "Could not load" };
   }
-  const value = parseReport(raw);
-  return value ? { kind: "ok", value } : { kind: "error", message: "Could not load" };
 };
 
 /** Period the API echoed, as ISO-8601 instants. */

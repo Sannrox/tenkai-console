@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { request } from "../api/http";
-import type { ContentInventory, ImportJob, ImportJobList, StagedBundle } from "../api/tenkai.gen";
+import { ContentInventory, ImportJob, ImportJobList, StagedBundleArray } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import {
   anyRunning,
@@ -43,13 +43,13 @@ export const Imports = () => {
   const queryClient = useQueryClient();
   const staged = useQuery({
     queryKey: ["imports-staged", token],
-    queryFn: () => request<StagedBundle[]>("v1/imports/staged", { token }),
+    queryFn: () => request(StagedBundleArray, "v1/imports/staged", { token }),
     enabled: token !== undefined,
     retry: false,
   });
   const inventory = useQuery({
     queryKey: ["content-inventory", token],
-    queryFn: () => request<ContentInventory>("v1/content/inventory", { token }),
+    queryFn: () => request(ContentInventory, "v1/content/inventory", { token }),
     enabled: token !== undefined,
     retry: false,
   });
@@ -58,7 +58,7 @@ export const Imports = () => {
   const jobs = useQuery({
     queryKey: ["import-jobs", token],
     queryFn: async ({ client }) => {
-      const list = await request<ImportJobList>("v1/imports", { token });
+      const list = await request(ImportJobList, "v1/imports", { token });
       // Any job that finished since the last read may have changed what the host holds.
       const before = client.getQueryData<ImportJobList>(["import-jobs", token]);
       if (finishedSince(before?.jobs, list.jobs)) {
@@ -156,6 +156,7 @@ const Bundle = ({
   const { bundle, job, column } = card;
   const environment = bundle.environment ?? "";
   const call = useManagementCall(
+    ImportJob,
     token,
     `environment:${environment}`,
     "management",

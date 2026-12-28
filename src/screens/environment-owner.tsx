@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type {
-  EnvironmentConfigChange,
-  EnvironmentInspectReport,
+import {
+  type EnvironmentConfigChange,
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
 } from "../api/tenkai.gen";
 import { attributed, failureGroups, type Source } from "../delivery/attribution";
@@ -51,6 +51,7 @@ export const EnvironmentOwner = ({
   token: string;
 }) => {
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     `environment:${report.name}`,
     "management",

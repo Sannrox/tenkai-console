@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { FleetStatusReport } from "../src/api/tenkai.gen";
 import {
-  expectDesignRules,
-  openEnvironment,
-  serveConsole,
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
+  expectDesignRules,
+  openEnvironment,
+  serveConsole,
 } from "./mock-backend";
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -47,7 +48,17 @@ const INSPECT = {
     created_at: 1,
     step_count: 1,
     digest: "sha256:abc",
-    steps: [{ id: "s1", order: 1, product: "api", action: "upgrade", from: "1.0.0", to: "1.1.0" }],
+    steps: [
+      {
+        id: "s1",
+        order: 1,
+        product: "api",
+        release_id: "tenkai:release:api@1.1.0",
+        action: "upgrade",
+        from: "1.0.0",
+        to: "1.1.0",
+      },
+    ],
   },
   subscriptions: [
     { product: "api", channel: "stable", head: "1.1.0", deployed: "1.0.0", state: "behind" },
@@ -73,7 +84,7 @@ const server = (): Routes => (raw) => {
     return ok(FLEET);
   }
   if (path === "/v1/environments") {
-    return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+    return ok([environmentEntry("prod")]);
   }
   if (path === "/v1/channels") {
     return ok({ items: [{ id: "ch:api:stable", product: "api", name: "stable", head: "1.1.0" }] });

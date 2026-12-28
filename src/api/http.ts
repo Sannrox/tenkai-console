@@ -1,6 +1,6 @@
 import { type } from "arktype";
-import { TENKAI_CONTRACT } from "./tenkai.gen";
-import type { OidcClientDiscovery } from "./tenkai.gen";
+import { decode, DecodeError, type Decoder } from "./decode";
+import { OidcClientDiscovery, TENKAI_CONTRACT } from "./tenkai.gen";
 
 /**
  * Where this console and its API live.
@@ -27,8 +27,14 @@ export class ApiError extends Error {
   }
 }
 
-/** Typed JSON request against the Tenkai API. */
+/**
+ * JSON request against the Tenkai API. The body reaches the caller only
+ * through `decoder`; one that does not match throws a `DecodeError`. A
+ * management call that throws one was answered 2xx, so its outcome is
+ * unknown, neither done nor refused.
+ */
 export const request = async <T>(
+  decoder: Decoder<T>,
   path: string,
   init: {
     token?: string | undefined;
@@ -62,7 +68,7 @@ export const request = async <T>(
         : `HTTP ${response.status}`;
     throw new ApiError(response.status, message, body);
   }
-  return (await response.json()) as T;
+  return decode(decoder, await response.json());
 };
 
 /**
@@ -117,15 +123,14 @@ export type ServerCheck =
 
 /** Reachability plus contract compatibility, before anything else is called. */
 export const checkServer = async (fetcher: typeof fetch = fetch): Promise<ServerCheck> => {
-  let raw: unknown;
+  let status: typeof ServiceStatus.infer;
   try {
-    raw = await request<unknown>("healthz", {}, fetcher);
+    status = await request(ServiceStatus, "healthz", {}, fetcher);
   } catch (error) {
+    if (error instanceof DecodeError) {
+      return { kind: "unreachable", reason: `unexpected /healthz response: ${error.summary}` };
+    }
     return { kind: "unreachable", reason: error instanceof Error ? error.message : String(error) };
-  }
-  const status = ServiceStatus(raw);
-  if (status instanceof type.errors) {
-    return { kind: "unreachable", reason: `unexpected /healthz response: ${status.summary}` };
   }
   return status.contracts?.includes(TENKAI_CONTRACT)
     ? { kind: "ready", profile: status.profile }
@@ -137,7 +142,7 @@ export const fetchOidcSettings = async (
   fetcher: typeof fetch = fetch,
 ): Promise<OidcClientDiscovery | null> => {
   try {
-    return await request<OidcClientDiscovery>("v1/auth/oidc", {}, fetcher);
+    return await request(OidcClientDiscovery, "v1/auth/oidc", {}, fetcher);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return null;

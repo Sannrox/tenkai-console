@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../api/http";
-import type { EffectiveApprovalPolicy } from "../api/tenkai.gen";
+import {
+  DebugElevation as ElevationAnswer,
+  DebugSession as SessionAnswer,
+  EffectiveApprovalPolicy,
+} from "../api/tenkai.gen";
 import {
   type DebugElevation,
   type DebugSession,
@@ -73,7 +77,8 @@ export const InstanceDebug = ({
   const policy = useQuery({
     queryKey: ["approval-policy", environment, token],
     queryFn: () =>
-      request<EffectiveApprovalPolicy>(
+      request(
+        EffectiveApprovalPolicy,
         `v1/environments/${encodeURIComponent(environment)}/approval-policy`,
         { token },
       ),
@@ -190,7 +195,13 @@ const OpenForm = ({
   ended: DebugSession | undefined;
 }) => {
   const [reason, setReason] = useState("");
-  const open = useManagementCall(token, `environment:${environment}`, "debug", () => "Opened");
+  const open = useManagementCall(
+    SessionAnswer,
+    token,
+    `environment:${environment}`,
+    "debug",
+    () => "Opened",
+  );
   return (
     <>
       {ended?.state === "expired" ? (
@@ -246,20 +257,34 @@ const LiveSession = ({
   policy: EffectiveApprovalPolicy | undefined;
   elevations: DebugElevation[] | undefined;
 }) => {
-  const close = useManagementCall(token, `environment:${environment}`, "debug", () => "Closed");
+  const close = useManagementCall(
+    SessionAnswer,
+    token,
+    `environment:${environment}`,
+    "debug",
+    () => "Closed",
+  );
   const elevate = useManagementCall(
+    ElevationAnswer,
     token,
     `environment:${environment}`,
     "debug",
     () => "Requested",
   );
   const approve = useManagementCall(
+    ElevationAnswer,
     token,
     `environment:${environment}`,
     "debug",
     () => "Submitted",
   );
-  const revoke = useManagementCall(token, `environment:${environment}`, "debug", () => "Revoked");
+  const revoke = useManagementCall(
+    ElevationAnswer,
+    token,
+    `environment:${environment}`,
+    "debug",
+    () => "Revoked",
+  );
   const pending = liveElevation(elevations);
   const [writeReason, setWriteReason] = useState("");
   const [envelope, setEnvelope] = useState("");

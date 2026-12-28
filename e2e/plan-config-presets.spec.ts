@@ -6,6 +6,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openEnvironment,
   openEnvironmentTab,
@@ -110,7 +111,7 @@ const server = (environment: Reply): Routes => {
       return ok(HOST_ME);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/fleet/status") {
       return ok(FLEET);

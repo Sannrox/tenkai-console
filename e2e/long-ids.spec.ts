@@ -40,7 +40,17 @@ const PLAN = {
   step_count: 1,
   digest: "sha256:abc",
   approval: { source: "required" },
-  steps: [{ id: "s1", order: 1, product: "api", action: "upgrade", from: "1.0.0", to: "1.1.0" }],
+  steps: [
+    {
+      id: "s1",
+      order: 1,
+      product: "api",
+      release_id: "tenkai:release:api@1.1.0",
+      action: "upgrade",
+      from: "1.0.0",
+      to: "1.1.0",
+    },
+  ],
 };
 
 const inspect = (name: string) => ({

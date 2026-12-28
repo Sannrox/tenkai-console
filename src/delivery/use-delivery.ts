@@ -1,19 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
+import { DecodeError, type Decoder } from "../api/decode";
 import { ApiError, request } from "../api/http";
-import type {
+import {
   ChannelPage,
   DeliveryHoldView,
   EnvironmentInspectReport,
-  EnvironmentListEntry,
+  EnvironmentListEntryArray,
   FleetStatusReport,
 } from "../api/tenkai.gen";
 import { collectChannelPages } from "./channels";
 import { fetchDependencies } from "./dependencies";
 
-const read = async <T>(path: string, token: string | undefined): Promise<T> => {
+const read = async <T>(
+  decoder: Decoder<T>,
+  path: string,
+  token: string | undefined,
+): Promise<T> => {
   try {
-    return await request<T>(path, { token });
+    return await request(decoder, path, { token });
   } catch (error) {
+    if (error instanceof DecodeError) {
+      throw error;
+    }
     const status = error instanceof ApiError ? error.status : 0;
     const detail = error instanceof Error ? error.message : String(error);
     throw new ApiError(status, `${path}: ${detail}`);
@@ -28,13 +36,13 @@ export const useDelivery = (token: string | undefined) => {
   const enabled = token !== undefined;
   const fleet = useQuery({
     queryKey: ["fleet", token],
-    queryFn: () => read<FleetStatusReport>("v1/fleet/status", token),
+    queryFn: () => read(FleetStatusReport, "v1/fleet/status", token),
     enabled,
     retry: false,
   });
   const list = useQuery({
     queryKey: ["environments", token],
-    queryFn: () => read<EnvironmentListEntry[]>("v1/environments", token),
+    queryFn: () => read(EnvironmentListEntryArray, "v1/environments", token),
     enabled,
     retry: false,
   });
@@ -45,7 +53,7 @@ export const useDelivery = (token: string | undefined) => {
         const query = cursor
           ? `v1/channels?limit=100&cursor=${encodeURIComponent(cursor)}`
           : "v1/channels?limit=100";
-        return read<ChannelPage>(query, token);
+        return read(ChannelPage, query, token);
       }),
     enabled,
     retry: false,
@@ -66,7 +74,7 @@ export const useEnvironmentInspect = (token: string | undefined, name: string | 
   useQuery({
     queryKey: ["environment", name, token],
     queryFn: () =>
-      read<EnvironmentInspectReport>(`v1/environments/${encodeURIComponent(name ?? "")}`, token),
+      read(EnvironmentInspectReport, `v1/environments/${encodeURIComponent(name ?? "")}`, token),
     enabled: token !== undefined && Boolean(name),
     retry: false,
   });
@@ -76,7 +84,7 @@ export const useEnvironmentHold = (token: string | undefined, name: string | und
   useQuery({
     queryKey: ["hold", name, token],
     queryFn: () =>
-      read<DeliveryHoldView>(`v1/environments/${encodeURIComponent(name ?? "")}/hold`, token),
+      read(DeliveryHoldView, `v1/environments/${encodeURIComponent(name ?? "")}/hold`, token),
     enabled: token !== undefined && Boolean(name),
     retry: false,
   });

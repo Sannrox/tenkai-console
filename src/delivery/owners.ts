@@ -1,11 +1,13 @@
 import { type } from "arktype";
 import { ApiError, request } from "../api/http";
-import type {
-  EnvironmentInspectReport,
-  OwnerView,
-  ReachabilityVerdict,
-  SetOwnerRequest,
-  WebhookEndpoint,
+import {
+  type EnvironmentInspectReport,
+  type OwnerView,
+  OwnerViewOrNull,
+  type ReachabilityVerdict,
+  type SetOwnerRequest,
+  type WebhookEndpoint,
+  WebhookEndpointArray,
 } from "../api/tenkai.gen";
 import type { StatusRow } from "./identity";
 import { statusInstance } from "./identity";
@@ -61,29 +63,30 @@ const DeliveryPageBody = type({
 /** One page of a delivery list; `next` is the cursor of the page after it, if any. */
 export type DeliveryPage = { items: WebhookDelivery[]; next: string | undefined };
 
+const readPage = (raw: unknown): DeliveryPage | type.errors => {
+  if (Array.isArray(raw)) {
+    const items = Deliveries(raw);
+    return items instanceof type.errors ? items : { items, next: undefined };
+  }
+  const page = DeliveryPageBody(raw);
+  return page instanceof type.errors
+    ? page
+    : { items: page.items, next: page.next_cursor?.trim() || undefined };
+};
+
 const readDeliveries = async (
   path: string,
   token: string,
   fetcher: typeof fetch,
   cursor: string | undefined,
 ): Promise<Load<DeliveryPage>> => {
-  let raw: unknown;
   try {
     const query = cursor === undefined ? "" : `?cursor=${encodeURIComponent(cursor)}`;
-    raw = await request<unknown>(`${path}${query}`, { token }, fetcher);
+    const value = await request(readPage, `${path}${query}`, { token }, fetcher);
+    return { kind: "ok", value };
   } catch (error) {
     return failedLoad(error);
   }
-  if (Array.isArray(raw)) {
-    const items = Deliveries(raw);
-    return items instanceof type.errors
-      ? { kind: "error", message: "Could not load" }
-      : { kind: "ok", value: { items, next: undefined } };
-  }
-  const page = DeliveryPageBody(raw);
-  return page instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value: { items: page.items, next: page.next_cursor?.trim() || undefined } };
 };
 
 /**
@@ -231,10 +234,10 @@ export const fetchProductRouting = async (
 ): Promise<Load<ProductRouting>> => {
   try {
     const [owner, webhooks] = await Promise.all([
-      request<OwnerView | null>(productPath(product, "owner"), { token }, fetcher),
-      request<WebhookEndpoint[]>(productPath(product, "webhooks"), { token }, fetcher),
+      request(OwnerViewOrNull, productPath(product, "owner"), { token }, fetcher),
+      request(WebhookEndpointArray, productPath(product, "webhooks"), { token }, fetcher),
     ]);
-    return { kind: "ok", value: { owner, webhooks: Array.isArray(webhooks) ? webhooks : [] } };
+    return { kind: "ok", value: { owner, webhooks } };
   } catch (error) {
     return failedLoad(error);
   }

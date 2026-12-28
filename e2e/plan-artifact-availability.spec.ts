@@ -6,6 +6,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   serveConsole,
@@ -76,10 +77,17 @@ const server = (environment: Reply, plan?: Reply): Routes => {
       });
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/fleet/status") {
-      return ok({ environments: [], environment_count: 0 });
+      return ok({
+        environments: [],
+        environment_count: 0,
+        environments_current: 0,
+        environments_behind: 0,
+        environments_unhealthy: 0,
+        environments_empty: 0,
+      });
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

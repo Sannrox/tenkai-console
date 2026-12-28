@@ -11,15 +11,19 @@ import {
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlanApprovalsView } from "../api/tenkai.gen";
+import type { EnvironmentInspectReport, PlanApprovalsView } from "../api/tenkai.gen";
 import { PlanPage } from "./plan-page";
 
 // React's act() needs this flag outside a test renderer.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const REPORT = {
+const REPORT: EnvironmentInspectReport = {
+  id: "tenkai:environment:prod",
   name: "prod",
-  lease: { held: false },
+  description: "",
+  execution_note: "",
+  facts: {},
+  lease: { held: false, status: "free" },
   subscriptions: [],
   latest_plan: {
     id: "tenkai:plan:1",
@@ -537,6 +541,19 @@ describe("PlanPage apply steps", () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe("applied 1 step");
     expect(container.textContent).toContain("detail is unavailable");
     expect(container.querySelector('table[aria-label="Apply steps"]')).toBeNull();
+  });
+
+  it("reads an apply answer it cannot decode as unknown and reads the plan again", async () => {
+    serveApply(STEPS_REPORT, () => new Response(JSON.stringify({ message: "applied" })));
+    await render();
+    const reads = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([input]) => (input as URL).pathname === "/v1/environments/prod").length;
+    const before = reads();
+    await submitApply();
+    expect(container.querySelector('[role="status"]')?.textContent).toContain("unknown");
+    expect(reads()).toBeGreaterThan(before);
   });
 
   it("shows no access when apply is forbidden", async () => {

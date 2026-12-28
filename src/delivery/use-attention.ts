@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { ChangeEventPage, RuntimeRunnerList } from "../api/tenkai.gen";
+import { ChangeEventPage, RuntimeRunnerList } from "../api/tenkai.gen";
 import { fleetAttention } from "./configuration";
 import { useDelivery } from "./use-delivery";
 
@@ -16,7 +16,7 @@ export const useAttention = (token: string | undefined) => {
   const enabled = token !== undefined;
   const runners = useQuery({
     queryKey: ["runners", token],
-    queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),
+    queryFn: () => request(RuntimeRunnerList, "v1/runners", { token }),
     enabled,
     retry: false,
     refetchOnMount: false,
@@ -25,7 +25,7 @@ export const useAttention = (token: string | undefined) => {
   });
   const events = useQuery({
     queryKey: ["events", token],
-    queryFn: () => request<ChangeEventPage>("v1/events?limit=100", { token }),
+    queryFn: () => request(ChangeEventPage, "v1/events?limit=100", { token }),
     enabled,
     retry: false,
     refetchOnMount: false,

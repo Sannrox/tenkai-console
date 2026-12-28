@@ -2,7 +2,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ApiError, request } from "../api/http";
-import type {
+import {
   EffectiveApprovalPolicy,
   EnvironmentInspectReport,
   ManagementLifecycleResult,
@@ -71,7 +71,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
   const report = useQuery({
     queryKey: ["environment", environment, token],
     queryFn: () =>
-      request<EnvironmentInspectReport>(`v1/environments/${encodeURIComponent(environment)}`, {
+      request(EnvironmentInspectReport, `v1/environments/${encodeURIComponent(environment)}`, {
         token,
       }),
     retry: false,
@@ -81,7 +81,8 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
   const policy = useQuery({
     queryKey: ["approval-policy", environment, token],
     queryFn: () =>
-      request<EffectiveApprovalPolicy>(
+      request(
+        EffectiveApprovalPolicy,
         `v1/environments/${encodeURIComponent(environment)}/approval-policy`,
         { token },
       ),
@@ -93,7 +94,8 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
   const approvals = useQuery({
     queryKey: ["plan-approvals", pendingPlan?.id, token],
     queryFn: () =>
-      request<PlanApprovalsView>(
+      request(
+        PlanApprovalsView,
         `v1/plans/${encodeURIComponent(pendingPlan?.id ?? "")}/approvals`,
         {
           token,
@@ -113,7 +115,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
   const run = useMutation({
     mutationKey: ["plan-run", environment],
     mutationFn: (call: { path: string; body: unknown; planSteps?: readonly PlanStepRef[] }) =>
-      request<ManagementLifecycleResult>(call.path, { token, method: "POST", body: call.body }),
+      request(ManagementLifecycleResult, call.path, { token, method: "POST", body: call.body }),
     onSuccess: (response, call) => {
       if (response.operation === "plan" && response.digest && response.resource) {
         setLocalDigest({ planId: response.resource, digest: response.digest });
@@ -131,8 +133,12 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
         refreshAfterRun();
         return;
       }
-      // No answer reads as unknown; the mutation is never retried.
       setResult({ ok: false, text: failure(error).text });
+      // No answer, or one that does not decode, reads as unknown and is never
+      // retried; the server's state says what happened.
+      if (!(error instanceof ApiError)) {
+        refreshAfterRun();
+      }
     },
   });
 

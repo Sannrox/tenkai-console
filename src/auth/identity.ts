@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
+import { DecodeError } from "../api/decode";
 import { ApiError, request } from "../api/http";
 import type { OidcClientDiscovery } from "../api/tenkai.gen";
 import type { Session } from "./session";
@@ -20,23 +21,21 @@ export type AuthSession = typeof AuthSession.infer;
 
 /**
  * The server's view of a credential; an empty token asks about the connection
- * itself. `null` when the server refuses it or predates the route.
+ * itself. `null` when the server refuses it, predates the route, or answers
+ * something else.
  */
 export const fetchAuthSession = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<AuthSession | null> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>("v1/auth/me", { token }, fetcher);
+    return await request(AuthSession, "v1/auth/me", { token }, fetcher);
   } catch (error) {
-    if (error instanceof ApiError) {
+    if (error instanceof ApiError || error instanceof DecodeError) {
       return null;
     }
     throw error;
   }
-  const session = AuthSession(raw);
-  return session instanceof type.errors ? null : session;
 };
 
 /**

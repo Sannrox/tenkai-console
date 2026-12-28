@@ -1,5 +1,6 @@
 import { type } from "arktype";
 import { ApiError, request } from "../api/http";
+import { ManagementLifecycleResult } from "../api/tenkai.gen";
 import { failedLoad, type Load } from "../delivery/owners";
 import { holdBody } from "../plan/requests";
 import { newRequestId, type Outcome } from "./use-management";
@@ -35,19 +36,15 @@ export const fetchSelectorMatch = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<SelectorMatch> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(selectorPath(selector), { token }, fetcher);
+    const entries = await request(Entries, selectorPath(selector), { token }, fetcher);
+    return { kind: "ok", value: [...new Set(entries.map((entry) => entry.name))].toSorted() };
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) {
       return { kind: "invalid", clause: refusal(error).clause };
     }
     return failedLoad(error);
   }
-  const entries = Entries(raw);
-  return entries instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value: [...new Set(entries.map((entry) => entry.name))].toSorted() };
 };
 
 /**
@@ -115,8 +112,8 @@ export const holdBySelector = async (
     const path = `v1/environments/${encodeURIComponent(environment)}`;
     let generation = call.observed.generation;
     if (environment !== call.observed.environment) {
-      const read = await request<unknown>(path, { token }, fetcher).then(Lease, () => undefined);
-      if (read === undefined || read instanceof type.errors) {
+      const read = await request(Lease, path, { token }, fetcher).catch(() => undefined);
+      if (read === undefined) {
         steps.push({
           environment,
           outcome: { tone: "bad", text: `Could not read ${environment}. It was not held.` },
@@ -125,7 +122,8 @@ export const holdBySelector = async (
       }
       generation = leaseGeneration(read.lease);
     }
-    const outcome = await request<unknown>(
+    const outcome = await request(
+      ManagementLifecycleResult,
       `${path}/hold`,
       {
         token,

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TrustPosture } from "../api/tenkai.gen";
+import type { EnvironmentListEntry, TrustPosture } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { Server } from "./server";
 
@@ -34,6 +34,15 @@ const TRUST: TrustPosture = {
     },
   ],
 };
+
+const listed = (name: string): EnvironmentListEntry => ({
+  id: `tenkai:environment:${name}`,
+  name,
+  description: "",
+  deployed_product_count: 0,
+  lease_held: false,
+  subscription_count: 0,
+});
 
 /** A fetch stub answering GETs by path. */
 const serve = (answer: (path: string) => { status?: number; body: unknown }) => {
@@ -109,7 +118,7 @@ describe("Server", () => {
         return { body: TRUST };
       }
       if (path === "v1/environments") {
-        return { body: [{ name: "prod" }, { name: "lab" }] };
+        return { body: [listed("prod"), listed("lab")] };
       }
       return {
         body: {
@@ -172,7 +181,7 @@ describe("Server", () => {
   });
 
   it("shows Loading, not zero counts, until the runner registry answers", async () => {
-    serve((path) => (path === "v1/trust" ? { body: TRUST } : { body: [{ name: "prod" }] }));
+    serve((path) => (path === "v1/trust" ? { body: TRUST } : { body: [listed("prod")] }));
     let answer: (response: Response) => void = () => {};
     const stub = globalThis.fetch;
     vi.stubGlobal(
@@ -264,7 +273,7 @@ describe("Server", () => {
           ? { body: TRUST }
           : path === "v1/runners"
             ? { body: { runners: [] } }
-            : { body: [{ name: "prod" }] },
+            : { body: [listed("prod")] },
     );
     await render();
     failing = true;
@@ -292,7 +301,7 @@ describe("Server", () => {
           ? {
               body: { runners: [{ id: "a", environment: "prod", state: "active", instances: [] }] },
             }
-          : { body: [{ name: "prod" }] },
+          : { body: [listed("prod")] },
     );
     await render();
     expect(cells()[1]).toStrictEqual(["Runner mTLS", "not reported"]);

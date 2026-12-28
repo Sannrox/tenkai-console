@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { request } from "../api/http";
-import type { FleetStatusReport } from "../api/tenkai.gen";
+import { type FleetStatusReport, ServiceStatus } from "../api/tenkai.gen";
 import {
   evaluatesPolicies,
   promotionPolicies,
@@ -46,7 +46,7 @@ export const PromotionPolicies = ({
   // `/healthz` is public and cached for the session; only its capabilities matter here.
   const health = useQuery({
     queryKey: ["healthz"],
-    queryFn: () => request<unknown>("healthz", {}),
+    queryFn: () => request(ServiceStatus, "healthz"),
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
   });

@@ -4,6 +4,7 @@ import type { EnvironmentInspectReport, FleetStatusReport } from "../src/api/ten
 import {
   type MockBackend,
   type Reply,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openEnvironment,
@@ -102,7 +103,7 @@ const serve = (world: World) =>
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { InstalledRevocations, PlanRunways, TrustPosture } from "../api/tenkai.gen";
+import { type InstalledRevocations, PlanRunways, type TrustPosture } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import {
   byExpiry,
@@ -24,7 +24,7 @@ export const Trust = () => {
   const trust = useTrustPosture(token);
   const runway = useQuery({
     queryKey: ["trust-runway", token],
-    queryFn: () => request<PlanRunways>("v1/trust/runway", { token }),
+    queryFn: () => request(PlanRunways, "v1/trust/runway", { token }),
     enabled: token !== undefined,
     retry: false,
   });

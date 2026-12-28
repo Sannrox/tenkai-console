@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useState } from "react";
 import { request } from "../api/http";
-import type {
+import {
   ChangeEventPage,
   EnvironmentInspectReport,
   ManagementLifecycleResult,
@@ -131,9 +131,15 @@ export const Catalog = ({
   product: string;
   mode: CatalogMode;
 }) => {
-  const publish = useManagementCall(token, "fleet", "publish", message);
-  const promote = useManagementCall(token, "fleet", "publish", message);
-  const recall = useManagementCall(token, "fleet", "management", message);
+  const publish = useManagementCall(ManagementLifecycleResult, token, "fleet", "publish", message);
+  const promote = useManagementCall(ManagementLifecycleResult, token, "fleet", "publish", message);
+  const recall = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    "fleet",
+    "management",
+    message,
+  );
   const [manifest, setManifest] = useState("");
   const [signature, setSignature] = useState("");
   const [roots, setRoots] = useState("");
@@ -288,7 +294,7 @@ export const RecallFollow = ({
 }) => {
   const events = useQuery({
     queryKey: ["events", token],
-    queryFn: () => request<ChangeEventPage>("v1/events?limit=100", { token }),
+    queryFn: () => request(ChangeEventPage, "v1/events?limit=100", { token }),
     retry: false,
   });
   const recalled = events.data
@@ -423,7 +429,8 @@ const useEnvironmentHold = (token: string, environment: string) => {
   const refuse = useSession((state) => state.refuse);
   const mutation = useMutation({
     mutationFn: async (action: "stop" | "resume") => {
-      const report = await request<EnvironmentInspectReport>(
+      const report = await request(
+        EnvironmentInspectReport,
         `v1/environments/${encodeURIComponent(environment)}`,
         { token },
       );
@@ -436,7 +443,7 @@ const useEnvironmentHold = (token: string, environment: string) => {
         action === "stop"
           ? holdBody(environment, generation, "recall follow-through")
           : releaseHoldBody(environment, generation);
-      return request<ManagementLifecycleResult>(path, {
+      return request(ManagementLifecycleResult, path, {
         token,
         method: "POST",
         body,

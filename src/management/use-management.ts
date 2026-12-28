@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Decoder } from "../api/decode";
 import { ApiError, request } from "../api/http";
 import { type DeliveryCapability, isRefused, type Scope, useSession } from "../auth/session";
 
@@ -11,7 +12,8 @@ export const UNKNOWN_OUTCOME =
 /**
  * What a failed management call means. A generic capability refusal is named
  * so the caller can see which grant was missing; any other server answer is
- * shown as sent. No answer at all leaves the outcome unknown.
+ * shown as sent. No answer at all, or a 2xx answer that does not decode,
+ * leaves the outcome unknown.
  */
 export const failure = (error: unknown, capability?: DeliveryCapability): Outcome => {
   if (!(error instanceof ApiError)) {
@@ -48,7 +50,8 @@ export const newRequestId = (): string =>
   ).join("");
 
 /**
- * One management call, with its own request identity, per confirmed click; the client never retries or defers
+ * One management call, its answer checked by `decoder`, with its own request
+ * identity, per confirmed click; the client never retries or defers
  * mutations (main.tsx). A credential refusal hides that capability's controls
  * for the session, and every settled call refreshes the environment, hold,
  * status, dependency, runtime, migration, runner, owner, delivery, promotion policy,
@@ -56,6 +59,7 @@ export const newRequestId = (): string =>
  * cursor pages are dropped instead of refetched against a shifted list.
  */
 export const useManagementCall = <T>(
+  decoder: Decoder<T>,
   token: string,
   scope: Scope,
   capability: DeliveryCapability,
@@ -72,7 +76,7 @@ export const useManagementCall = <T>(
       /** POST unless the route says otherwise (configuration uses PUT and DELETE). */
       method?: "POST" | "PUT" | "DELETE";
     }) =>
-      request<T>(call.path, {
+      request(decoder, call.path, {
         token,
         method: call.method ?? "POST",
         body: call.body,

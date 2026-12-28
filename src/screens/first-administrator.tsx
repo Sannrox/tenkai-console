@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { ApiError, request } from "../api/http";
-import type { CreateGrantRuleRequest, GrantRuleList, ServiceStatus } from "../api/tenkai.gen";
+import { type CreateGrantRuleRequest, GrantRuleList, ServiceStatus } from "../api/tenkai.gen";
+import { failure, type Outcome } from "../management/use-management";
 import { Button, Notice } from "../ui/kit";
 
 /**
@@ -42,21 +43,19 @@ export const createFirstAdministrator = async (
   value: string,
   reason: string,
 ): Promise<void> => {
-  const { generation } = await request<GrantRuleList>("v1/grant-rules", { token });
-  await request<GrantRuleList>("v1/grant-rules", {
+  const { generation } = await request(GrantRuleList, "v1/grant-rules", { token });
+  await request(GrantRuleList, "v1/grant-rules", {
     token,
     method: "POST",
     body: firstAdminRequest(value, reason, generation),
   });
 };
 
-type Outcome = { tone: "ok" | "bad"; text: string };
-
 export const FirstAdministratorBanner = () => {
   const queryClient = useQueryClient();
   const health = useQuery({
     queryKey: ["health"],
-    queryFn: () => request<ServiceStatus>("healthz"),
+    queryFn: () => request(ServiceStatus, "healthz"),
     retry: false,
   });
   const [open, setOpen] = useState(false);
@@ -89,15 +88,11 @@ export const FirstAdministratorBanner = () => {
       setOpen(false);
       void queryClient.invalidateQueries({ queryKey: ["health"] });
     } catch (caught) {
-      setOutcome({
-        tone: "bad",
-        text:
-          caught instanceof ApiError && caught.status === 401
-            ? "The management token was not accepted."
-            : caught instanceof Error
-              ? caught.message
-              : "The grant was not created.",
-      });
+      setOutcome(
+        caught instanceof ApiError && caught.status === 401
+          ? { tone: "bad", text: "The management token was not accepted." }
+          : failure(caught),
+      );
     } finally {
       setPending(false);
     }

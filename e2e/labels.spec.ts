@@ -4,6 +4,7 @@ import type { FleetStatusReport } from "../src/api/tenkai.gen";
 import {
   type MockBackend,
   type Reply,
+  environmentEntry,
   expectDesignRules,
   gotoRelease,
   openEnvironment as openEnvObject,
@@ -71,7 +72,7 @@ const serve = ({
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

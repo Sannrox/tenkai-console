@@ -126,7 +126,9 @@ const server =
   (capabilities = MANAGER, recall: RecallView | Reply = LIMITED): Routes =>
   (path, request) => {
     if (path === "/v1/products/api/channels/stable/policy") {
-      return request.method === "PUT" ? ok({ message: "set" }) : ok(VIEW);
+      return request.method === "PUT"
+        ? ok({ version: 1, operation: "recall_rule", message: "set" })
+        : ok(VIEW);
     }
     if (path === "/v1/products/api/recall-ranges") {
       return ok(RANGES);
@@ -250,7 +252,9 @@ test.describe("limited recall removal", () => {
     await page.route("**/v1/releases/*/recall/widen", async (route) => {
       if (route.request().method() === "POST") {
         body = route.request().postDataJSON() as RecallWidenRequest;
-        await route.fulfill({ json: { message: "widened" } });
+        await route.fulfill({
+          json: { version: 1, operation: "recall_widen", message: "widened" },
+        });
         return;
       }
       await route.fallback();
@@ -354,7 +358,7 @@ test.describe("limited recall removal", () => {
     await page.route("**/v1/products/api/channels/stable/policy", async (route) => {
       if (route.request().method() === "PUT") {
         body = route.request().postDataJSON() as ChannelRecallRuleRequest;
-        await route.fulfill({ json: { message: "set" } });
+        await route.fulfill({ json: { version: 1, operation: "recall_rule", message: "set" } });
         return;
       }
       await route.fallback();

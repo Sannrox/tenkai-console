@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearch } from "@tanstack/react-router";
 import { ApiError, request } from "../api/http";
-import type { EnvironmentPlanSummary } from "../api/tenkai.gen";
+import { EnvironmentPlanSummary } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { planSummary } from "../delivery/model";
 import { ObjectPage } from "../ui/kit";
@@ -30,7 +30,7 @@ const PlanFromId = ({ planId, token }: { planId: string; token: string }) => {
   const plan = useQuery({
     queryKey: ["plan", planId, token],
     queryFn: () =>
-      request<EnvironmentPlanSummary>(`v1/plans/${encodeURIComponent(planId)}`, { token }),
+      request(EnvironmentPlanSummary, `v1/plans/${encodeURIComponent(planId)}`, { token }),
     retry: false,
   });
   if (plan.error) {

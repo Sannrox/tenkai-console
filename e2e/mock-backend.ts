@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { type IncomingMessage, type Server, createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { type Page, expect } from "@playwright/test";
+import type { EnvironmentListEntry } from "../src/api/tenkai.gen";
 
 /** One mocked API answer; `undefined` from a route handler means "not mocked". */
 export type Reply = { status: number; body: unknown };
@@ -32,6 +33,16 @@ export const HEALTHZ: Reply = {
   status: 200,
   body: { status: "ok", profile: "fixture", capabilities: [], contracts: ["tenkai.http.v1"] },
 };
+
+/** One `v1/environments` row, complete by the contract: the console decodes it. */
+export const environmentEntry = (name: string): EnvironmentListEntry => ({
+  id: `env:${name}`,
+  name,
+  description: "fixture",
+  deployed_product_count: 1,
+  lease_held: false,
+  subscription_count: 1,
+});
 
 /**
  * Serves a built console at /ui/ and a mocked API at /, as tenkai-server does,

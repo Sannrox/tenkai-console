@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { ManagementLifecycleResult } from "../api/tenkai.gen";
+import { ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import { at } from "../delivery/promotion-policies";
 import {
@@ -204,7 +204,13 @@ export const useReleaseWiden = (token: string | undefined, release: string) => {
     enabled: token !== undefined,
     retry: false,
   });
-  const call = useManagementCall(token ?? "", "fleet", "management", message);
+  const call = useManagementCall(
+    ManagementLifecycleResult,
+    token ?? "",
+    "fleet",
+    "management",
+    message,
+  );
   const me = useAuthSession(token);
   const view = query.data?.kind === "ok" ? query.data.value : undefined;
   const permitted = call.allowed && me.data?.capabilities.includes("management") === true;

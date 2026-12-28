@@ -4,6 +4,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openApp,
@@ -113,7 +114,17 @@ const PLAN = {
   created_at: 1,
   step_count: 1,
   digest: "sha256:abc",
-  steps: [{ id: "s1", order: 1, product: "api", action: "upgrade", from: "1.0.0", to: "1.1.0" }],
+  steps: [
+    {
+      id: "s1",
+      order: 1,
+      product: "api",
+      release_id: "tenkai:release:api@1.1.0",
+      action: "upgrade",
+      from: "1.0.0",
+      to: "1.1.0",
+    },
+  ],
 };
 
 const server = (): Routes => (path) => {
@@ -127,10 +138,7 @@ const server = (): Routes => (path) => {
     return ok(FLEET);
   }
   if (path === "/v1/environments") {
-    return ok([
-      { id: "env:prod", name: "prod", description: "fixture" },
-      { id: "env:edge", name: "edge", description: "fixture" },
-    ]);
+    return ok([environmentEntry("prod"), environmentEntry("edge")]);
   }
   if (path === "/v1/channels") {
     return ok({

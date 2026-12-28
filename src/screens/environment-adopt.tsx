@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import type { EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
+import { type EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import {
   COPY,
@@ -38,6 +38,7 @@ export const EnvironmentAdopt = ({
   const me = useAuthSession(token);
   const grants = me.data?.capabilities;
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     `environment:${report.name}`,
     "management",

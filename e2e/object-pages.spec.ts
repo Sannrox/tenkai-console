@@ -6,6 +6,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openApp,
@@ -117,7 +118,7 @@ const server = (): Routes => (raw, request) => {
     return ok(FLEET);
   }
   if (path === "/v1/environments") {
-    return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+    return ok([environmentEntry("prod")]);
   }
   if (path === "/v1/channels") {
     return ok({
@@ -185,6 +186,7 @@ const server = (): Routes => (raw, request) => {
       purpose: "execute_plan",
       required: 1,
       groups: ["ops"],
+      exclude_requester: false,
       collected: [],
       missing: 1,
     });

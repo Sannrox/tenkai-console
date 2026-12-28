@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, request } from "../api/http";
-import type {
-  ApprovalStatementEnvelope,
-  MigrationListEntry,
+import {
+  type ApprovalStatementEnvelope,
+  type MigrationListEntry,
   PackageMigrationResult,
 } from "../api/tenkai.gen";
 import { isRefused, useSession } from "../auth/session";
@@ -69,8 +69,20 @@ export const Migrations = ({
   const env = environment.trim();
   const migration = name.trim();
   const envScope = `environment:${env}` as const;
-  const preview = useManagementCall(token, envScope, "read", describeMigration);
-  const manage = useManagementCall(token, envScope, "management", describeMigration);
+  const preview = useManagementCall(
+    PackageMigrationResult,
+    token,
+    envScope,
+    "read",
+    describeMigration,
+  );
+  const manage = useManagementCall(
+    PackageMigrationResult,
+    token,
+    envScope,
+    "management",
+    describeMigration,
+  );
   const rows = (list.data ?? []).filter((row) => row.environment === locked);
   const shown = selected ?? rows[0]?.name;
   const selectRow = (row: MigrationListEntry) => {
@@ -85,7 +97,7 @@ export const Migrations = ({
   const detail = useQuery({
     queryKey: ["migration", shown, token],
     queryFn: () =>
-      request<PackageMigrationResult>(`v1/migrations/${encodeURIComponent(shown ?? "")}`, {
+      request(PackageMigrationResult, `v1/migrations/${encodeURIComponent(shown ?? "")}`, {
         token,
       }),
     enabled: Boolean(shown),

@@ -8,10 +8,10 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
-import type {
-  EnvironmentInspectReport,
+import {
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
-  RetireEnvironmentRequest,
+  type RetireEnvironmentRequest,
 } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import { useSession } from "../auth/session";
@@ -211,10 +211,22 @@ const LoadedPage = ({
   const path = `v1/environments/${encodeURIComponent(report.name)}`;
   const generation = expectedGeneration(report.lease);
   const now = useMinuteClock();
-  const retire = useManagementCall(token, scope, "management", message);
-  const rollback = useManagementCall(token, scope, "management", message);
-  const subscribe = useManagementCall(token, scope, "management", message);
-  const hold = useManagementCall(token, scope, "management", message);
+  const retire = useManagementCall(ManagementLifecycleResult, token, scope, "management", message);
+  const rollback = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    scope,
+    "management",
+    message,
+  );
+  const subscribe = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    scope,
+    "management",
+    message,
+  );
+  const hold = useManagementCall(ManagementLifecycleResult, token, scope, "management", message);
   const queryClient = useQueryClient();
   const [action, setAction] = useState<"hold" | "rollback" | "retire" | undefined>();
   const [reason, setReason] = useState("");

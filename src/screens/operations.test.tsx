@@ -106,7 +106,14 @@ const serve = (answer: (call: Call) => Response | undefined = () => undefined) =
         return reply;
       }
       const body = call.path.startsWith("healthz")
-        ? { status: "ok", backup: { state: "ok", age_seconds: 7_200, max_age_seconds: 86_400 } }
+        ? {
+            status: "ok",
+            version: "0.4.0",
+            profile: "local",
+            capabilities: [],
+            contracts: ["tenkai.http.v1"],
+            backup: { state: "ok", age_seconds: 7_200, max_age_seconds: 86_400 },
+          }
         : call.path.startsWith("v1/backups")
           ? BACKUPS
           : EXPORTS;
@@ -226,6 +233,32 @@ describe("Operations", () => {
       "expired",
       "",
     ]);
+  });
+
+  it("shows an unexpected response instead of backups without a required field", async () => {
+    const partial = {
+      ...BACKUPS,
+      last_success: { ...BACKUPS.last_success, size_bytes: undefined },
+    };
+    serve((call) =>
+      call.path === "v1/backups" ? new Response(JSON.stringify(partial)) : undefined,
+    );
+    await render();
+    expect(container.querySelector('table[aria-label="Backups"]')).toBeNull();
+    expect(container.textContent).toContain("Unexpected response");
+  });
+
+  it("reads a backup answer it cannot decode as unknown, never as taken", async () => {
+    serve((call) => (call.method === "POST" ? new Response("{}") : undefined));
+    await render();
+    await click("Back up now");
+    await click("Take a backup now");
+    const status = [...container.querySelectorAll('[role="status"]')].map(
+      (element) => element.textContent,
+    );
+    expect(status.join(" ")).toContain("unknown");
+    expect(status.join(" ")).not.toContain("taken");
+    expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
   });
 
   it("takes a backup after confirmation and shows the server's refusal", async () => {

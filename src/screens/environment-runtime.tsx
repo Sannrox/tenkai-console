@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { EnvironmentInspectReport, EnvironmentRuntimeReport } from "../api/tenkai.gen";
+import { type EnvironmentInspectReport, EnvironmentRuntimeReport } from "../api/tenkai.gen";
 import { runtimeRows } from "../delivery/runtime";
 import { Card } from "../ui/kit";
 
@@ -19,7 +19,8 @@ export const Runtime = ({ report, token }: { report: EnvironmentInspectReport; t
   const runtime = useQuery({
     queryKey: ["runtime", report.name, token],
     queryFn: () =>
-      request<EnvironmentRuntimeReport>(
+      request(
+        EnvironmentRuntimeReport,
         `v1/environments/${encodeURIComponent(report.name)}/runtime`,
         { token },
       ),

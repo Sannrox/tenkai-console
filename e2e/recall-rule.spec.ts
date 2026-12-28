@@ -108,7 +108,10 @@ const MANAGER = ["read", "publish", "management"];
 
 /** `write` answers the recall rule PUT; the policy always reads as `VIEW`. */
 const server =
-  (capabilities = MANAGER, write: Reply = ok({ message: "set" })): Routes =>
+  (
+    capabilities = MANAGER,
+    write: Reply = ok({ version: 1, operation: "recall_rule", message: "set" }),
+  ): Routes =>
   (path, request) => {
     if (path === "/v1/products/api/channels/stable/policy") {
       return request.method === "PUT" ? write : ok(VIEW);
@@ -217,7 +220,7 @@ test.describe("recall rule edit", () => {
             recall_on_failing: body.recall_on_failing,
           },
         };
-        await route.fulfill({ json: { message: "set" } });
+        await route.fulfill({ json: { version: 1, operation: "recall_rule", message: "set" } });
         return;
       }
       await route.fulfill({ json: stored ?? VIEW });
