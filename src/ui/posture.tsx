@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { TrustPosture } from "../api/tenkai.gen";
+import { TrustPosture } from "../api/tenkai.gen";
 import { Notice } from "./kit";
 
 /** Shared by the Server and Trust tabs: table cells, status colours, the trust query. */
@@ -21,7 +21,7 @@ export const STATUS_TONE: Record<string, string> = {
 export const useTrustPosture = (token: string | undefined) =>
   useQuery({
     queryKey: ["trust", token],
-    queryFn: () => request<TrustPosture>("v1/trust", { token }),
+    queryFn: () => request(TrustPosture, "v1/trust", { token }),
     enabled: token !== undefined,
     retry: false,
   });

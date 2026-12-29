@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import type { EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
+import { type EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useManagementCall } from "../management/use-management";
 import { expectedGeneration, startBody, stopBody } from "../plan/requests";
 import { ConfirmButton, Notice } from "../ui/kit";
@@ -31,7 +31,7 @@ export const EnvironmentStopStart = ({
   const scope = `environment:${report.name}` as const;
   const path = `v1/environments/${encodeURIComponent(report.name)}`;
   const generation = expectedGeneration(report.lease);
-  const call = useManagementCall(token, scope, "management", message);
+  const call = useManagementCall(ManagementLifecycleResult, token, scope, "management", message);
   const [reason, setReason] = useState("");
   const [picked, setPicked] = useState("");
   const targets = instances.filter((item) => item.subscription.deployed);

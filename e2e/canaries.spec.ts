@@ -14,6 +14,7 @@ import {
   expectDesignRules,
   openApp,
   serveConsole,
+  environmentEntry,
 } from "./mock-backend";
 
 const NAMES = ["prod", "stage", "lab"];
@@ -49,8 +50,6 @@ const ME = {
 };
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
-const entry = (name: string) => ({ id: `env:${name}`, name, description: "fixture" });
-
 const RECORD = { selector: "tier=edge", environments: ["stage", "lab"] };
 const STAGE: CanaryDesignation = {
   environment: "stage",
@@ -63,7 +62,7 @@ type Matches = (selector: string) => Reply;
 
 const EDGE: Matches = (selector) =>
   selector === "tier=edge"
-    ? ok([entry("stage"), entry("lab"), entry("stage")])
+    ? ok([environmentEntry("stage"), environmentEntry("lab"), environmentEntry("stage")])
     : selector === "tier=edge,=prod"
       ? {
           status: 400,
@@ -108,7 +107,7 @@ const server =
     if (path === "/v1/environments") {
       const selector = search.get("selector");
       if (selector === null) {
-        return ok(NAMES.map(entry));
+        return ok(NAMES.map(environmentEntry));
       }
       scenario.selectors.push(selector);
       return scenario.matches(selector);

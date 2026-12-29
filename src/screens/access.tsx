@@ -3,7 +3,7 @@ import { signInMethod, useAuthSession } from "../auth/identity";
 import { useSession } from "../auth/session";
 import { Card } from "../ui/kit";
 
-/** Shown while the server has not said which grants this session carries. */
+/** Shown when the server does not say which grants this session carries. */
 export const GRANT_SUMMARY =
   "read, publish, and management, decided by the server for each request from your groups";
 
@@ -13,9 +13,9 @@ export const GRANT_SUMMARY =
  */
 export const Access = ({ settings }: { settings: OidcClientDiscovery | null }) => {
   const session = useSession((state) => state.session);
-  const me = useAuthSession(session?.accessToken).data;
+  const me = useAuthSession(session?.accessToken);
   const expires = session?.expiresAt ? new Date(session.expiresAt).toLocaleTimeString() : undefined;
-  const groups = me?.groups ?? [];
+  const groups = me.data?.groups ?? [];
   return (
     <>
       <div className="mb-4 flex items-center gap-3">
@@ -40,7 +40,14 @@ export const Access = ({ settings }: { settings: OidcClientDiscovery | null }) =
             </>
           )}
           <dt className="text-muted">grants</dt>
-          <dd className="m-0">{me ? me.capabilities.join(", ") || "none" : GRANT_SUMMARY}</dd>
+          <dd className="m-0">
+            {me.data ? me.data.capabilities.join(", ") || "none" : !me.isError && GRANT_SUMMARY}
+            {me.isError && (
+              <span className="text-warning">
+                {me.data ? " (last known, could not be refreshed)" : "could not be read"}
+              </span>
+            )}
+          </dd>
         </dl>
       </Card>
     </>

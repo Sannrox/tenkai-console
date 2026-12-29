@@ -11,6 +11,7 @@ import type {
 import {
   type MockBackend,
   type Reply,
+  environmentEntry,
   expectDesignRules,
   gotoProduct,
   openApp,
@@ -162,7 +163,7 @@ const serve = (fixture: Fixture) =>
       return ok(fleet(fixture.owner?.contact));
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [{ id: "c", name: "stable", product: "api", head: "api@1.1.0" }] });

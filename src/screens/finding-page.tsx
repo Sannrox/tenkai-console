@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useRouterState, useSearch } from "@tanstack/react-router";
 import { request } from "../api/http";
-import type { AdvisoryFeedStatus } from "../api/tenkai.gen";
+import { AdvisoryFeedStatus } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { Card, Notice, ObjectPage, tabClass } from "../ui/kit";
 import { td, th } from "../ui/posture";
@@ -25,7 +25,7 @@ export const FindingPage = () => {
   const token = useSession((state) => state.session?.accessToken);
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled: token !== undefined,
     retry: false,
   });

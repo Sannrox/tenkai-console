@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, request } from "../api/http";
-import type { EnvironmentPlanSummary } from "../api/tenkai.gen";
+import { EnvironmentPlanSummary } from "../api/tenkai.gen";
 import {
   DIFF_COPY,
   type FieldDiff,
@@ -46,7 +46,7 @@ export const TargetChanges = ({ plan, token }: { plan: EnvironmentPlanSummary; t
   const probe = summary.length === 0;
   const full = useQuery({
     queryKey: ["plan-full", plan.id, token],
-    queryFn: () => request<EnvironmentPlanSummary>(planPath(plan.id), { token }),
+    queryFn: () => request(EnvironmentPlanSummary, planPath(plan.id), { token }),
     enabled: requested || probe,
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,

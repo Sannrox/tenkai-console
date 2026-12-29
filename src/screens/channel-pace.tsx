@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import type { ChannelListEntry, ManagementLifecycleResult } from "../api/tenkai.gen";
+import { type ChannelListEntry, ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import { graceWindow } from "../delivery/grace";
 import {
@@ -137,6 +137,7 @@ const Pace = ({
     refetchInterval: ({ state }) => (pacing(state.data) ? REFRESH_MS : false),
   });
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     "fleet",
     "management",
@@ -272,6 +273,7 @@ const Progress = ({
   refresh: () => void;
 }) => {
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     "fleet",
     "management",

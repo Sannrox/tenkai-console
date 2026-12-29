@@ -1,17 +1,17 @@
 import { type } from "arktype";
 import { request } from "../api/http";
-import type {
-  ApprovalStatementEnvelope,
-  CheckpointDecl,
-  MigrationDeclaration,
-  MigrationListEntry,
+import {
+  type ApprovalStatementEnvelope,
+  type CheckpointDecl,
+  type MigrationDeclaration,
+  type MigrationListEntry,
   MigrationPage,
-  MigrationRecord,
-  PackageMigrationApplyRequest,
-  PackageMigrationMutateRequest,
-  PackageMigrationPreviewRequest,
-  PackageMigrationResult,
-  PackagePin,
+  type MigrationRecord,
+  type PackageMigrationApplyRequest,
+  type PackageMigrationMutateRequest,
+  type PackageMigrationPreviewRequest,
+  type PackageMigrationResult,
+  type PackagePin,
 } from "../api/tenkai.gen";
 import { TrustRoots, parseRoots } from "../plan/requests";
 
@@ -88,7 +88,7 @@ export const listMigrations = async (
   const items: MigrationListEntry[] = [];
   let cursor: string | undefined;
   for (;;) {
-    const page = await request<MigrationPage>(migrationsPath(cursor), { token }, fetcher);
+    const page = await request(MigrationPage, migrationsPath(cursor), { token }, fetcher);
     items.push(...page.items);
     if (!page.next_cursor || page.next_cursor === cursor) {
       return items;

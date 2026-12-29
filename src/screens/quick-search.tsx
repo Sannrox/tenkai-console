@@ -15,6 +15,7 @@ import {
   ActionsBody,
   ConfirmButton,
   menuItemClass,
+  Notice,
   usePageActions,
   type ActionItem,
 } from "../ui/kit";
@@ -110,7 +111,7 @@ const filterItems = (items: ReadonlyArray<ActionItem> | undefined, query: string
 /** Overlay opened with Control or Meta K, the sidebar field, or /search. */
 export const QuickSearch = ({ onClose }: { onClose: () => void }) => {
   const token = useSession((state) => state.session?.accessToken);
-  const catalog = useSearchCatalog(token);
+  const { catalog, missing } = useSearchCatalog(token);
   const [query, setQuery] = useState("");
   const hits = searchHits(query, catalog);
   const page = usePageActions();
@@ -147,6 +148,13 @@ export const QuickSearch = ({ onClose }: { onClose: () => void }) => {
           placeholder="Name or plan id"
           className={`mb-2 ${field}`}
         />
+        {missing.length > 0 && (
+          <div className="mb-2">
+            <Notice tone="unknown">
+              Results are incomplete. Could not read: {missing.join(", ")}.
+            </Notice>
+          </div>
+        )}
         {hasActions && (
           <div className="mb-2">
             <div className="px-0.5 text-xs text-muted">Actions</div>

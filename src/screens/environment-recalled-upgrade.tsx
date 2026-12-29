@@ -2,12 +2,12 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { request } from "../api/http";
-import type {
+import {
   AdvisoryFeedStatus,
-  EnvironmentInspectReport,
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
 } from "../api/tenkai.gen";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import { fetchRecall } from "../delivery/recall";
 import {
   COPY,
@@ -43,7 +43,7 @@ export const RecalledUpgrade = ({
   const targets = [...new Set(fixes.map((fix) => fix.target))];
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled: targets.length > 0,
     retry: false,
   });
@@ -56,8 +56,8 @@ export const RecalledUpgrade = ({
     })),
   });
   const me = useAuthSession(token);
-  const grants = me.data?.capabilities;
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     `environment:${report.name}`,
     "management",
@@ -90,11 +90,7 @@ export const RecalledUpgrade = ({
     return load?.kind === "ok" && !isHealthRecall(load.value);
   });
   const recallForbidden = rows.some((row) => byTarget.get(row.target)?.kind === "forbidden");
-  const permitted =
-    call.allowed &&
-    !me.isPending &&
-    !recallForbidden &&
-    (grants === undefined || grants.includes("management"));
+  const permitted = call.allowed && !recallForbidden && mayManage(me.data);
   const gate = call.error ? upgradeGate(call.error) : undefined;
   const admit = offerAdmit({ recalled, health, permitted, gate });
   const outcome = call.isSuccess

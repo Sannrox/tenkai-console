@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useState } from "react";
 import { request } from "../api/http";
-import type {
+import {
   AdvisoryFeedStatus,
   EffectiveCriticality,
   ExposureQueryResult,
@@ -58,7 +58,7 @@ export const Exposure = () => {
   const token = useSession((state) => state.session?.accessToken);
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled: token !== undefined,
     retry: false,
   });
@@ -68,7 +68,8 @@ export const Exposure = () => {
   const query = useQuery({
     queryKey: ["exposures", token, submitted?.component, submitted?.range],
     queryFn: () =>
-      request<ExposureQueryResult>(
+      request(
+        ExposureQueryResult,
         exposureQueryPath(submitted?.component ?? "", submitted?.range ?? ""),
         { token },
       ),
@@ -81,7 +82,8 @@ export const Exposure = () => {
     queryFn: async () => {
       const entries = await Promise.all(
         products.map(async (product) => {
-          const view = await request<EffectiveCriticality>(
+          const view = await request(
+            EffectiveCriticality,
             `v1/products/${encodeURIComponent(product)}/criticality`,
             { token },
           );
@@ -251,7 +253,8 @@ const useRecallReleases = (token: string) => {
     mutationFn: async (releases: string[]) => {
       const messages: string[] = [];
       for (const release of releases) {
-        const result = await request<ManagementLifecycleResult>(
+        const result = await request(
+          ManagementLifecycleResult,
           `v1/releases/${encodeURIComponent(release)}/recall`,
           { token, method: "POST", body: recallBody, requestId: newRequestId() },
         );

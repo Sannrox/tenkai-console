@@ -1,13 +1,13 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import type {
-  ConnectivityClass,
-  DeliveryHoldView,
-  EnvironmentConfigChange,
-  EnvironmentInspectReport,
+import {
+  type ConnectivityClass,
+  type DeliveryHoldView,
+  type EnvironmentConfigChange,
+  type EnvironmentInspectReport,
   ManagementLifecycleResult,
-  OperationalEvent,
-  WebhookEndpoint,
-  WebhookEvent,
+  type OperationalEvent,
+  type WebhookEndpoint,
+  type WebhookEvent,
 } from "../api/tenkai.gen";
 import { graceWindow } from "../delivery/grace";
 import { thresholdLine } from "../delivery/hold";
@@ -57,7 +57,13 @@ export const AddEnvironment = ({
   open?: boolean;
   onOpen?: (open: boolean) => void;
 }) => {
-  const register = useManagementCall(token, "fleet", "management", message);
+  const register = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    "fleet",
+    "management",
+    message,
+  );
   const [internal, setInternal] = useState(false);
   const open = openProp ?? internal;
   const setOpen = onOpen ?? setInternal;
@@ -141,7 +147,13 @@ export const ConfigSections = ({
   token: string;
   holdView?: DeliveryHoldView | undefined;
 }) => {
-  const call = useManagementCall(token, `environment:${report.name}`, "management", message);
+  const call = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    `environment:${report.name}`,
+    "management",
+    message,
+  );
   const generation = expectedGeneration(report.lease);
   const send = (draft: number, reason: string, change: EnvironmentConfigChange) =>
     call.mutate(configCall(report.name, draft, reason, change));

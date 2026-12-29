@@ -164,16 +164,12 @@ export const fetchSessions = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<SessionsLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(sessionsPath(environment), { token }, fetcher);
+    const value = await request(SessionList, sessionsPath(environment), { token }, fetcher);
+    return { kind: "ok", value: value.sessions };
   } catch (error) {
     return loadError(error);
   }
-  const value = SessionList(raw);
-  return value instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value: value.sessions };
 };
 
 export const fetchElevations = async (
@@ -181,14 +177,11 @@ export const fetchElevations = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<DebugElevation[] | undefined> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(elevationsPath(session), { token }, fetcher);
+    return (await request(ElevationList, elevationsPath(session), { token }, fetcher)).elevations;
   } catch {
     return undefined;
   }
-  const value = ElevationList(raw);
-  return value instanceof type.errors ? undefined : value.elevations;
 };
 
 export const liveElevation = (

@@ -129,7 +129,8 @@ export const historyRows = (exports: ExportEntry[]): HistoryRow[] =>
       sizeBytes: entry.size_bytes,
       downloads: entry.events.filter((event) => event.action === "downloaded").length,
       expiresAt: entry.expires_at_ms,
-      expired: entry.expired,
+      // A server that omits it has no retention: nothing expires.
+      expired: entry.expired ?? false,
       sequences:
         entry.audit_range === undefined
           ? ""

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { create } from "zustand";
-import type { EnvironmentPlanSummary, ManagementLifecycleResult } from "../api/tenkai.gen";
+import { type EnvironmentPlanSummary, ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useManagementCall } from "../management/use-management";
 import { queued, withdrawBody, withdrawUnsupported } from "../plan/withdraw";
 import { type ActionItem, ConfirmButton, Notice } from "../ui/kit";
@@ -33,6 +33,7 @@ export const usePlanWithdraw = (
   plan: EnvironmentPlanSummary | null | undefined,
 ) => {
   const call = useManagementCall(
+    ManagementLifecycleResult,
     token,
     `environment:${environment}`,
     "management",

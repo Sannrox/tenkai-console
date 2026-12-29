@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { CanaryDesignationResult } from "../api/tenkai.gen";
+import { CanaryDesignationResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import {
   canariesPath,
@@ -87,7 +87,7 @@ const DesignationRow = ({ row }: { row: CanaryDesignation }) => (
 );
 
 const CanarySelector = ({ token }: { token: string }) => {
-  const call = useManagementCall(token, "fleet", "management", message);
+  const call = useManagementCall(CanaryDesignationResult, token, "fleet", "management", message);
   const me = useAuthSession(token);
   const permitted = call.allowed && me.data?.capabilities.includes("management") === true;
   const [text, setText] = useState("");

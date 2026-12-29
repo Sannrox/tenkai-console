@@ -151,17 +151,15 @@ export const fetchHistory = async (
   query: HistoryQuery = {},
   fetcher: typeof fetch = fetch,
 ): Promise<HistoryLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(historyPath(environment, query), { token }, fetcher);
+    const value = await request(parseHistory, historyPath(environment, query), { token }, fetcher);
+    return { kind: "ok", value };
   } catch (error) {
     if (error instanceof ApiError) {
       return visibleError(error);
     }
     return { kind: "error", message: "Could not load" };
   }
-  const value = parseHistory(raw);
-  return value ? { kind: "ok", value } : { kind: "error", message: "Could not load" };
 };
 
 /** Cursor for the next page; empty is the end. */

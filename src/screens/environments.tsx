@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ApiError } from "../api/http";
-import type { TickReport } from "../api/tenkai.gen";
+import { TickReport } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { fleetTableRows } from "../delivery/configuration";
 import { useDelivery } from "../delivery/use-delivery";
@@ -63,7 +63,7 @@ export const Environments = () => {
     rows.length === 0 &&
     delivery.error instanceof ApiError &&
     (delivery.error.status === 404 || delivery.error.status === 405);
-  const tick = useManagementCall<TickReport>(token ?? "", "fleet", "management", tickSummary);
+  const tick = useManagementCall(TickReport, token ?? "", "fleet", "management", tickSummary);
   const unknown = tick.outcome?.tone === "unknown";
   const count = landingStatus({
     loading: delivery.loading,

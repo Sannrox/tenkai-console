@@ -71,19 +71,18 @@ export const fetchStatus = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<StatusLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(
+    const value = await request(
+      parseStatus,
       `v1/environments/${encodeURIComponent(environment)}/status`,
       { token },
       fetcher,
     );
+    return { kind: "ok", value };
   } catch (error) {
     if (error instanceof ApiError) {
       return visibleError(error);
     }
     return { kind: "error", message: "Could not load" };
   }
-  const value = parseStatus(raw);
-  return value ? { kind: "ok", value } : { kind: "error", message: "Could not load" };
 };

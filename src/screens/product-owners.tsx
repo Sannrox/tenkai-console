@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type {
-  FleetStatusReport,
-  OwnerView,
-  WebhookEndpoint,
-  WebhookEvent,
+import type { Decoder } from "../api/decode";
+import {
+  type FleetStatusReport,
+  type OwnerView,
+  OwnerViewOrNull,
+  type WebhookEndpoint,
+  type WebhookEvent,
 } from "../api/tenkai.gen";
 import { failureGroups, type Source } from "../delivery/attribution";
 import { useDeliveryLists } from "../delivery/delivery-pages";
@@ -31,7 +33,12 @@ const td = "border-b border-line px-3.5 py-2 align-top";
 const APPLY_EVENTS: WebhookEvent[] = ["apply.succeeded", "apply.failed", "apply.rolled_back"];
 
 /** What a product owner or webhook write answers: the owner view, `null`, or a message. */
-const describe = (result: OwnerView | string | null): string =>
+type ProductWrite = OwnerView | string | null;
+
+const ProductWrite: Decoder<ProductWrite> = (raw) =>
+  typeof raw === "string" ? raw : OwnerViewOrNull(raw);
+
+const describe = (result: ProductWrite): string =>
   typeof result === "string" ? result : result ? `owner ${result.contact}` : "owner cleared";
 
 const LOAD_TEXT = {
@@ -68,7 +75,7 @@ export const ProductOwners = ({
     enabled: products.length > 0,
     retry: false,
   });
-  const call = useManagementCall(token, "fleet", "management", describe);
+  const call = useManagementCall(ProductWrite, token, "fleet", "management", describe);
   const routed = Object.values(query.data ?? {}).flatMap((load) =>
     load.kind === "ok" ? [load.value] : [],
   );

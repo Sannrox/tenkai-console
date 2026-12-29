@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { request } from "../api/http";
-import type { RuntimeRunner } from "../api/tenkai.gen";
+import { RuntimeRunner } from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { age, shortId } from "../delivery/runners";
 import { ActionsMenu, Card, Notice, ObjectPage, tabClass } from "../ui/kit";
@@ -35,7 +35,7 @@ export const RunnerPage = () => {
   }, []);
   const query = useQuery({
     queryKey: ["runner", runnerId, token],
-    queryFn: () => request<RuntimeRunner>(`v1/runners/${encodeURIComponent(runnerId)}`, { token }),
+    queryFn: () => request(RuntimeRunner, `v1/runners/${encodeURIComponent(runnerId)}`, { token }),
     enabled: token !== undefined,
     retry: false,
     refetchInterval: AGE_TICK_MS,

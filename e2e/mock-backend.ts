@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { type IncomingMessage, type Server, createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
-import { type Page, expect } from "@playwright/test";
+import { type Page, type Route, expect } from "@playwright/test";
+import type { EnvironmentListEntry } from "../src/api/tenkai.gen";
 
 /** One mocked API answer; `undefined` from a route handler means "not mocked". */
 export type Reply = { status: number; body: unknown };
@@ -32,6 +33,16 @@ export const HEALTHZ: Reply = {
   status: 200,
   body: { status: "ok", profile: "fixture", capabilities: [], contracts: ["tenkai.http.v1"] },
 };
+
+/** One `v1/environments` row, complete by the contract: the console decodes it. */
+export const environmentEntry = (name: string): EnvironmentListEntry => ({
+  id: `env:${name}`,
+  name,
+  description: "fixture",
+  deployed_product_count: 1,
+  lease_held: false,
+  subscription_count: 1,
+});
 
 /**
  * Serves a built console at /ui/ and a mocked API at /, as tenkai-server does,
@@ -95,6 +106,22 @@ export const serveConsole = (routes: Routes, dist = "dist") =>
       });
     });
   });
+
+/**
+ * The ways a read can fail without a refusal: two bodies outside the contract,
+ * one that is not JSON, and no answer. Each entry is a name and a `page.route`
+ * handler.
+ */
+export const unreadable = (missingField: unknown, wrongType: unknown) =>
+  [
+    ["a missing field", (route: Route) => route.fulfill({ json: missingField })],
+    ["a wrong type", (route: Route) => route.fulfill({ json: wrongType })],
+    [
+      "a body that is not JSON",
+      (route: Route) => route.fulfill({ contentType: "text/html", body: "<html></html>" }),
+    ],
+    ["a dropped connection", (route: Route) => route.abort("connectionreset")],
+  ] as const;
 
 // Visible text must not leak internals: decision or issue numbers, raw
 // statuses, API paths, or stack traces. Copy rules ban em dashes.

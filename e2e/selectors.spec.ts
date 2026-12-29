@@ -13,6 +13,7 @@ import {
   type Routes,
   expectDesignRules,
   serveConsole,
+  environmentEntry,
 } from "./mock-backend";
 
 const NAMES = ["prod", "stage", "batch"];
@@ -56,14 +57,12 @@ const HELD: DeliveryHold = {
 };
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
-const entry = (name: string) => ({ id: `env:${name}`, name, description: "fixture" });
-
 /** The `GET /v1/environments?selector=` answer for each selector a scenario types. */
 type Matches = (selector: string) => Reply;
 
 const WEB: Matches = (selector) =>
   selector === "tier=web"
-    ? ok([entry("prod"), entry("stage"), entry("prod")])
+    ? ok([environmentEntry("prod"), environmentEntry("stage"), environmentEntry("prod")])
     : selector === "tier=web,=prod"
       ? {
           status: 400,
@@ -96,7 +95,7 @@ const server =
     if (path === "/v1/environments") {
       const selector = search.get("selector");
       if (selector === null) {
-        return ok(NAMES.map(entry));
+        return ok(NAMES.map(environmentEntry));
       }
       scenario.selectors.push(selector);
       return scenario.matches(selector);
@@ -263,7 +262,7 @@ test.describe("selectors", () => {
 
   test("a match without the environment on screen cannot hold", async ({ page }) => {
     [app] = await start(page, (selector) =>
-      selector === "tier=batch" ? ok([entry("batch")]) : ok([]),
+      selector === "tier=batch" ? ok([environmentEntry("batch")]) : ok([]),
     );
     await open(page, app);
     await page.getByLabel("Hold selector", { exact: true }).fill("tier=batch");

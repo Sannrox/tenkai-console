@@ -108,21 +108,20 @@ export const fetchDependencies = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<DependenciesLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(
+    const value = await request(
+      parseDependencies,
       `v1/environments/${encodeURIComponent(environment)}/dependencies`,
       { token },
       fetcher,
     );
+    return { kind: "ok", value };
   } catch (error) {
     if (error instanceof ApiError) {
       return visibleError(error);
     }
     return { kind: "error", message: "Could not load" };
   }
-  const value = parseDependencies(raw);
-  return value ? { kind: "ok", value } : { kind: "error", message: "Could not load" };
 };
 
 export const requirementLine = (requirement: RequirementView): string =>

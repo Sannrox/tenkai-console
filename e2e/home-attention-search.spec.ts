@@ -4,11 +4,13 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openApp,
   openEnvironment,
   serveConsole,
+  unreadable,
 } from "./mock-backend";
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -113,7 +115,17 @@ const PLAN = {
   created_at: 1,
   step_count: 1,
   digest: "sha256:abc",
-  steps: [{ id: "s1", order: 1, product: "api", action: "upgrade", from: "1.0.0", to: "1.1.0" }],
+  steps: [
+    {
+      id: "s1",
+      order: 1,
+      product: "api",
+      release_id: "tenkai:release:api@1.1.0",
+      action: "upgrade",
+      from: "1.0.0",
+      to: "1.1.0",
+    },
+  ],
 };
 
 const server = (): Routes => (path) => {
@@ -127,10 +139,7 @@ const server = (): Routes => (path) => {
     return ok(FLEET);
   }
   if (path === "/v1/environments") {
-    return ok([
-      { id: "env:prod", name: "prod", description: "fixture" },
-      { id: "env:edge", name: "edge", description: "fixture" },
-    ]);
+    return ok([environmentEntry("prod"), environmentEntry("edge")]);
   }
   if (path === "/v1/channels") {
     return ok({
@@ -321,6 +330,55 @@ test.describe("home attention and search at desktop width", () => {
     await expect(dialog.getByRole("list", { name: "Results" })).toContainText("prod");
     await expectDesignRules(page);
     await shot(page, "search");
+  });
+
+  for (const [name, answer] of unreadable({}, { items: "none" })) {
+    test(`search names the release list after ${name}`, async ({ page }) => {
+      app = await serveConsole(server());
+      await page.route("**/v1/releases?*", answer);
+      await signIn(page, app.url);
+      await page.keyboard.press("Control+k");
+      const dialog = page.getByRole("dialog", { name: "Search" });
+      await dialog.getByRole("textbox", { name: "Search" }).fill("api");
+      await expect(dialog.getByRole("status")).toHaveText(
+        "Results are incomplete. Could not read: releases.",
+      );
+      // The lists that did load still answer.
+      await expect(dialog.getByRole("list", { name: "Results" })).toContainText("product");
+      await expectDesignRules(page);
+    });
+  }
+
+  test("search names every list that failed, and not one the server does not offer", async ({
+    page,
+  }) => {
+    let feed = 500;
+    app = await serveConsole((path, request) => {
+      if (path === "/v1/advisory-feed") {
+        return { status: feed, body: { error: "no feed" } };
+      }
+      return /^\/v1\/(fleet\/status|environments|channels|releases|runners)$/.test(path)
+        ? { status: 500, body: { error: "store unavailable" } }
+        : server()(path, request);
+    });
+    // The token check only needs a status, so sign in before the reads fail.
+    let fleet = 200;
+    await page.route("**/v1/fleet/status", (route) => route.fulfill({ status: fleet, json: {} }));
+    await signIn(page, app.url);
+    await page.keyboard.press("Control+k");
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog.getByRole("status")).toHaveText(
+      "Results are incomplete. Could not read: environments, products, releases, runners, findings.",
+    );
+    feed = 404;
+    await page.reload();
+    await signIn(page, app.url);
+    // Without the fleet route the failed environment list still leaves names out.
+    fleet = 404;
+    await page.keyboard.press("Control+k");
+    await expect(dialog.getByRole("status")).toHaveText(
+      "Results are incomplete. Could not read: environments, products, releases, runners.",
+    );
   });
 
   test("/search opens the overlay on Environments and /environments redirects home", async ({

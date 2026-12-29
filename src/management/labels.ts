@@ -129,16 +129,11 @@ export const fetchLabels = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<LabelsLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(path, { token }, fetcher);
+    return { kind: "ok", labels: await request(parseLabels, path, { token }, fetcher) };
   } catch (error) {
     return failedRead(error);
   }
-  const labels = parseLabels(raw);
-  return labels === undefined
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", labels };
 };
 
 /**
@@ -150,22 +145,18 @@ export const fetchLabelHistory = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<LabelHistoryLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(path, { token }, fetcher);
+    const changes = await request(History, path, { token }, fetcher);
+    return {
+      kind: "ok",
+      changes: changes.toSorted(
+        (left, right) =>
+          right.at - left.at || right.sequence - left.sequence || left.id.localeCompare(right.id),
+      ),
+    };
   } catch (error) {
     return failedRead(error);
   }
-  const changes = History(raw);
-  return changes instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : {
-        kind: "ok",
-        changes: changes.toSorted(
-          (left, right) =>
-            right.at - left.at || right.sequence - left.sequence || left.id.localeCompare(right.id),
-        ),
-      };
 };
 
 /** `PUT` sets `key=value`; `DELETE` (no value) clears `key`. */

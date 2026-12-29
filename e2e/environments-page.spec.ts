@@ -5,6 +5,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openApp,
@@ -76,6 +77,7 @@ const ROLLBACK_INSPECT = {
         id: "s1",
         order: 1,
         product: "web",
+        release_id: "tenkai:release:web@1.1.0",
         action: "upgrade",
         from: "1.0.0",
         to: "1.1.0",
@@ -97,7 +99,7 @@ const server =
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

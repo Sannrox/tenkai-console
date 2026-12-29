@@ -5,6 +5,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openEnvironment,
   openEnvironmentTab,
@@ -84,7 +85,7 @@ const server = (
       return ok(fleet);
     }
     if (path === "/v1/environments") {
-      return ok(rows.map((row) => ({ id: row.id, name: row.name, description: "fixture" })));
+      return ok(rows.map((row) => environmentEntry(row.name)));
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

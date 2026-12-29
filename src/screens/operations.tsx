@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { download, request } from "../api/http";
-import type {
+import {
   BackupManifest,
   BackupStatus,
   ExportEntry,
-  ExportKind,
+  type ExportKind,
   ExportList,
   ServiceStatus,
 } from "../api/tenkai.gen";
@@ -43,18 +43,18 @@ export const Operations = () => {
   const token = useSession((state) => state.session?.accessToken);
   const health = useQuery({
     queryKey: ["health"],
-    queryFn: () => request<ServiceStatus>("healthz"),
+    queryFn: () => request(ServiceStatus, "healthz"),
     retry: false,
   });
   const backups = useQuery({
     queryKey: ["backups", token],
-    queryFn: () => request<BackupStatus>("v1/backups", { token }),
+    queryFn: () => request(BackupStatus, "v1/backups", { token }),
     enabled: token !== undefined,
     retry: false,
   });
   const exports = useQuery({
     queryKey: ["exports", token],
-    queryFn: () => request<ExportList>("v1/exports", { token }),
+    queryFn: () => request(ExportList, "v1/exports", { token }),
     enabled: token !== undefined,
     retry: false,
   });
@@ -103,6 +103,7 @@ const Backups = ({
   health: ServiceStatus["backup"];
 }) => {
   const backUp = useManagementCall(
+    BackupManifest,
     token,
     "fleet",
     "management",
@@ -197,6 +198,7 @@ const Exports = ({
   });
   const [downloaded, setDownloaded] = useState<Outcome>();
   const create = useManagementCall(
+    ExportEntry,
     token,
     "fleet",
     "management",

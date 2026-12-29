@@ -1,5 +1,6 @@
 // Generated from Sannrox/tenkai commit ea60b4ab1013a20516eed8aa38eea00c21170d0d tenkai-http-v1.schema.json (sha256 768ed4f91c153b3937d13dab6eb10de6557f4369b321f243253ed8618fb530a5, contract tenkai.http.v1).
 // Do not edit: run `pnpm api:gen`.
+import { contract } from "./decode";
 
 /**
  * Ordered advisory severities. Higher values are more severe.
@@ -3855,7 +3856,7 @@ events: ExportEvent[]
  * that was later raised or unset does not bring it back): listed, never
  * downloadable.
  */
-expired: boolean
+expired?: boolean
 /**
  * When it stops being downloadable, with a retention configured (#818).
  */
@@ -4242,7 +4243,7 @@ rules: GrantRuleView[]
  * a newer release. No replica of this release applies them; remove one
  * by its `value`.
  */
-unreadable: UnreadableGrantRule[]
+unreadable?: UnreadableGrantRule[]
 }
 /**
  * A stored rule: the rule as the configuration file would hold it, and who
@@ -4257,7 +4258,7 @@ export interface GrantRuleView {
  * configuration file declares its claim value or the rule fails this
  * release's checks (#850).
  */
-applied: boolean
+applied?: boolean
 created_at_ms: number
 /**
  * The principal, or the management token's use, that created it.
@@ -5774,7 +5775,7 @@ trust?: ("ok" | "warning" | "critical" | "expired")
 /**
  * This server's version (#761).
  */
-version: string
+version?: string
 }
 /**
  * Backup age as health reports it.
@@ -6101,7 +6102,7 @@ revocation_list?: InstalledRevocations
  * Runtime routes refuse a connection without a verified client
  * certificate, enrollment and renewal aside (#809).
  */
-runtime_client_cert_required: boolean
+runtime_client_cert_required?: boolean
 signing: SigningRoot[]
 /**
  * Status ordering: `ok` < `warning` < `critical` < `expired`.
@@ -6190,5 +6191,244 @@ operation: string
 reason: string
 version: number
 }
+
+// Response decoders: each checks the type of the same name.
+export const AdvisoryFeedStatus = /* @__PURE__ */ contract<AdvisoryFeedStatus>(() => ({ "advisory_count": "number", "age_ms": "number", "generated_at": "number", "imported": "boolean", "imported_at": "number", "matches": [MatchedExposure.node(), "[]"] }));
+export const ApplyCancelMatch = /* @__PURE__ */ contract<ApplyCancelMatch>(() => (["'matched'", "|", "'stale'"]));
+export const ApplyCancelResult = /* @__PURE__ */ contract<ApplyCancelResult>(() => ({ "hold_set": "boolean", "live_generation": "number", "outcome": ApplyCancelMatch.node() }));
+export const ApplyStepResult = /* @__PURE__ */ contract<ApplyStepResult>(() => ({ "action": "string", "attempt_id?": "string", "cause?": DeploymentCause.node(), "detail?": "string", "detail_truncated?": "boolean", "instance": "string", "product": "string", "restored_version?": "string", "stale_target?": StaleTarget.node(), "status": "string", "to_version": "string" }));
+export const ApprovalBrief = /* @__PURE__ */ contract<ApprovalBrief>(() => ({ "actor_chain?": [ApprovalBriefActor.node(), "[]"], "blast_radius": ApprovalBriefBlast.node(), "changes": ApprovalBriefChanges.node(), "evidence?": ["string", "[]"], "policy": ApprovalBriefPolicy.node(), "proposer": "string" }));
+export const ApprovalBriefActor = /* @__PURE__ */ contract<ApprovalBriefActor>(() => ({ "id": "string", "kind": "string" }));
+export const ApprovalBriefBlast = /* @__PURE__ */ contract<ApprovalBriefBlast>(() => ({ "criticality?": "string", "environment": "string", "instances": ["string", "[]"], "rollback_available": "boolean" }));
+export const ApprovalBriefChanges = /* @__PURE__ */ contract<ApprovalBriefChanges>(() => ({ "counts?": { "[string]": "number" }, "risky?": ["string", "[]"] }));
+export const ApprovalBriefPolicy = /* @__PURE__ */ contract<ApprovalBriefPolicy>(() => ({ "budget": "string", "reason?": "string", "without_human": "string" }));
+export const ArtifactAvailability = /* @__PURE__ */ contract<ArtifactAvailability>(() => ({ "digest": "string", "registry": "string", "state": ArtifactState.node() }));
+export const ArtifactKind = /* @__PURE__ */ contract<ArtifactKind>(() => ([["'revocation_list'", "|", "'backup_manifest'"], "|", "'audit_export'"]));
+export const ArtifactRunway = /* @__PURE__ */ contract<ArtifactRunway>(() => ({ "artifact": ArtifactKind.node(), "error?": "string", "file": "string", "signer_key_id?": "string", "signer_not_after?": "number", "status": TrustStatus.node() }));
+export const ArtifactState = /* @__PURE__ */ contract<ArtifactState>(() => ([["'available'", "|", "'missing'"], "|", "'unverifiable'"]));
+export const AuditSequences = /* @__PURE__ */ contract<AuditSequences>(() => ({ "from": "number", "to": "number" }));
+export const AuthSession = /* @__PURE__ */ contract<AuthSession>(() => ({ "capabilities": ["string", "[]"], "groups?": ["string", "[]"], "kind": "string", "principal": "string", "source?": "string", "user?": "string" }));
+export const BackupFailure = /* @__PURE__ */ contract<BackupFailure>(() => ({ "at_ms": "number", "error": "string" }));
+export const BackupHealth = /* @__PURE__ */ contract<BackupHealth>(() => ({ "age_seconds?": "number", "max_age_seconds": "number", "state": "string" }));
+export const BackupManifest = /* @__PURE__ */ contract<BackupManifest>(() => ({ "file": "string", "schema": "string", "sha256": "string", "size_bytes": "number", "taken_at_ms": "number", "tool?": "string" }));
+export const BackupStatus = /* @__PURE__ */ contract<BackupStatus>(() => ({ "drills?": [DrillEvidence.node(), "[]"], "last_drill?": DrillEvidence.node(), "last_failure?": BackupFailure.node(), "last_success?": BackupManifest.node(), "schema": "string" }));
+export const BindPreview = /* @__PURE__ */ contract<BindPreview>(() => ({ "already_bound": "boolean", "bundle_digest": "string", "carries_revocations": "boolean", "plan_id": "string", "release_ids": ["string", "[]"], "scan?": ScanEvidence.node() }));
+export const CanaryCohort = /* @__PURE__ */ contract<CanaryCohort>(() => ({ "environments": ["string", "[]"], "policy_digest": "string", "selector?": HoldSelector.node() }));
+export const CanaryDesignation = /* @__PURE__ */ contract<CanaryDesignation>(() => ({ "environment": "string", "selector?": HoldSelector.node(), "set_at?": "number", "set_by?": "string" }));
+export const CanaryDesignationResult = /* @__PURE__ */ contract<CanaryDesignationResult>(() => ({ "designated": "boolean", "environments": ["string", "[]"], "selector?": HoldSelector.node() }));
+export const CertificateEntry = /* @__PURE__ */ contract<CertificateEntry>(() => ({ "days_left?": "number", "error?": "string", "file": "string", "not_after?": "number", "purpose": "string", "sha256_fingerprint?": "string", "source": TrustSource.node(), "status": TrustStatus.node(), "subject?": "string" }));
+export const CertificateStatus = /* @__PURE__ */ contract<CertificateStatus>(() => ({ "expires_at": "number", "near_expiry": "boolean", "renewal_failure?": "string" }));
+export const ChangeEvent = /* @__PURE__ */ contract<ChangeEvent>(() => ({ "cursor": "string", "environment?": "string", "kind": ChangeEventKind.node(), "occurred_at": "number", "resource": "string" }));
+export const ChangeEventKind = /* @__PURE__ */ contract<ChangeEventKind>(() => ([[[[[[[[[[[[[["'plan_created'", "|", "'plan_approved'"], "|", "'plan_applied'"], "|", "'target_failed'"], "|", "'target_held'"], "|", "'target_retried'"], "|", "'hold_set'"], "|", "'hold_released'"], "|", "'release_published'"], "|", "'release_promoted'"], "|", "'release_recalled'"], "|", "'channel_head_removed'"], "|", "'promotion_soak_reset'"], "|", "'compatibility_result_recorded'"], "|", "'trust_threshold_crossed'"]));
+export const ChangeEventPage = /* @__PURE__ */ contract<ChangeEventPage>(() => ({ "events": [ChangeEvent.node(), "[]"], "next_cursor": "string" }));
+export const ChannelListEntry = /* @__PURE__ */ contract<ChannelListEntry>(() => ({ "exposure_grace_ms?": "number", "head": "string", "hold?": DeliveryHold.node(), "id": "string", "name": "string", "product": "string", "upgrade_pace_ms?": "number" }));
+export const ChannelPage = /* @__PURE__ */ contract<ChannelPage>(() => ({ "items": [ChannelListEntry.node(), "[]"], "next_cursor?": "string" }));
+export const ChannelPromotionEvidence = /* @__PURE__ */ contract<ChannelPromotionEvidence>(() => ({ "canary?": "boolean", "evaluation?": "boolean", "failing_max_instances?": "number", "failing_max_share?": "number", "health_slo?": "boolean", "healthy_min_share?": "number", "recall_on_failing?": "boolean" }));
+export const ChannelPromotionPolicyStatus = /* @__PURE__ */ contract<ChannelPromotionPolicyStatus>(() => ({ "instances_without_evidence?": ["string", "[]"], "paused": "boolean", "policy_id": "string", "policy_version": "number", "product": "string", "reason?": "string", "source_channel": "string", "state": "string", "target_channel": "string" }));
+export const ChannelPromotionPolicyView = /* @__PURE__ */ contract<ChannelPromotionPolicyView>(() => ({ "canary?": CanaryCohort.node(), "elapsed_ms?": "number", "evidence": ChannelPromotionEvidence.node(), "failing_share?": "number", "healthy_share?": "number", "instances_without_evidence?": ["string", "[]"], "last_reset_at?": "number", "last_reset_cause?": "string", "paused": "boolean", "paused_at?": "number", "paused_by?": "string", "policy_id": "string", "policy_version": "number", "product": "string", "promoted_by?": "string", "promoted_by_kind?": "string", "reason?": "string", "soak_duration_ms": "number", "soaking_release?": "string", "source_channel": "string", "state": "string", "target_channel": "string" }));
+export const CheckpointClass = /* @__PURE__ */ contract<CheckpointClass>(() => ([["'reversible'", "|", "'compensating'"], "|", "'irreversible'"]));
+export const CheckpointDecl = /* @__PURE__ */ contract<CheckpointDecl>(() => ({ "class": CheckpointClass.node(), "id": "string", "pre_admission?": ["string", "|", "null"] }));
+export const CheckpointReceipt = /* @__PURE__ */ contract<CheckpointReceipt>(() => ({ "checkpoint_id": "string", "class": CheckpointClass.node(), "effect": "string", "fence_generation": "number", "plan_id?": "string", "result": "string" }));
+export const ClockHealth = /* @__PURE__ */ contract<ClockHealth>(() => ({ "measured_at_ms?": "number", "refuse_ms": "number", "skew_ms?": "number", "state": "string", "warn_ms": "number" }));
+export const ClusterNamespaceStatus = /* @__PURE__ */ contract<ClusterNamespaceStatus>(() => ({ "instances?": ["string", "[]"], "labels?": { "[string]": "string" }, "name": "string", "quota?": { "[string]": "string" }, "state": "string" }));
+export const CollectedApproval = /* @__PURE__ */ contract<CollectedApproval>(() => ({ "expires_at": "number", "groups?": ["string", "[]"], "key_id": "string", "signed_at?": "number", "signer_identity": "string" }));
+export const CompatibilityEvidence = /* @__PURE__ */ contract<CompatibilityEvidence>(() => ({ "evidence_digest": "string", "status": CompatibilityStatus.node(), "version": "number" }));
+export const CompatibilityFailure = /* @__PURE__ */ contract<CompatibilityFailure>(() => ([[[[[[[[[[[[[[[[{ "reason": "'missing_evidence'" }, "|", { "reason": "'invalid_evidence'" }], "|", { "reason": "'ambiguous_evidence'" }], "|", { "reason": "'preflight_unavailable'" }], "|", { "component": "string", "reason": "'ambiguous_component'" }], "|", { "reason": "'release_binding'" }], "|", { "reason": "'environment_binding'" }], "|", { "reason": "'stale_evidence'" }], "|", { "component": "string", "reason": "'missing_component'" }], "|", { "component": "string", "reason": "'component_changed'" }], "|", { "capability": "string", "reason": "'missing_capability'" }], "|", { "fact": "string", "reason": "'unsatisfied_fact'" }], "|", { "contract": "string", "reason": "'missing_contract'" }], "|", { "candidates?": ["string", "[]"], "contract": "string", "reason": "'ambiguous_contract'" }], "|", { "contract": "string", "reason": "'incompatible_contract'" }], "|", { "reason": "'unsupported_schema'" }], "|", { "reason": "'migration_state'" }]));
+export const CompatibilityReport = /* @__PURE__ */ contract<CompatibilityReport>(() => ({ "failures": [CompatibilityFailure.node(), "[]"], "release_digest": "string", "satisfied_by?": { "[string]": "string" }, "version": "number" }));
+export const CompatibilityStatus = /* @__PURE__ */ contract<CompatibilityStatus>(() => (["'compatible'", "|", "'incompatible'"]));
+export const ConfigPresetView = /* @__PURE__ */ contract<ConfigPresetView>(() => ({ "conflicts?": ["string", "[]"], "from_preset?": ["string", "[]"], "overridden?": ["string", "[]"], "preset": "string", "product": "string" }));
+export const ContentChunk = /* @__PURE__ */ contract<ContentChunk>(() => ({ "digest": "string", "index": "number", "size_bytes": "number", "staged": "boolean" }));
+export const ContentInventory = /* @__PURE__ */ contract<ContentInventory>(() => ({ "missing": ["string", "[]"], "oci_store_bytes?": "number", "oci_store_free_bytes?": "number", "pending_plans?": [PendingPlanContent.node(), "[]"], "releases": [ReleaseContent.node(), "[]"], "staging_unavailable?": "string", "weight_cache_bytes?": "number", "weight_cache_free_bytes?": "number" }));
+export const ContentItem = /* @__PURE__ */ contract<ContentItem>(() => ({ "chunks?": [ContentChunk.node(), "[]"], "digest": "string", "kind": "string", "size_bytes?": "number", "stored?": "boolean" }));
+export const CredentialRunway = /* @__PURE__ */ contract<CredentialRunway>(() => ({ "credential": "string", "expires_at_ms": "number", "window_opens_at_ms": "number" }));
+export const CriticalityLevel = /* @__PURE__ */ contract<CriticalityLevel>(() => ([[["'low'", "|", "'medium'"], "|", "'high'"], "|", "'critical'"]));
+export const DebugElevation = /* @__PURE__ */ contract<DebugElevation>(() => ({ "active_from?": "number", "approvals": [DebugElevationApproval.node(), "[]"], "duration_ms": "number", "end_reason?": "string", "ended_at?": "number", "environment": "string", "id": "string", "not_after?": "number", "reason": "string", "requested_at": "number", "requested_by": "string", "requester": "string", "revoked_by?": "string", "session": "string", "state": DebugElevationState.node() }));
+export const DebugElevationApproval = /* @__PURE__ */ contract<DebugElevationApproval>(() => ({ "approved_at": "number", "identity": "string", "key_id": "string" }));
+export const DebugElevationList = /* @__PURE__ */ contract<DebugElevationList>(() => ({ "elevations": [DebugElevation.node(), "[]"] }));
+export const DebugElevationState = /* @__PURE__ */ contract<DebugElevationState>(() => ([["'pending'", "|", "'active'"], "|", "'ended'"]));
+export const DebugSession = /* @__PURE__ */ contract<DebugSession>(() => ({ "close_reason?": "string", "closed_at?": "number", "closed_by?": "string", "environment": "string", "id": "string", "instance": "string", "mode": DebugSessionMode.node(), "not_after": "number", "opened_at": "number", "opened_by": "string", "reason": "string", "runtime?": DebugSessionRuntime.node(), "state": DebugSessionState.node(), "subject": "string" }));
+export const DebugSessionList = /* @__PURE__ */ contract<DebugSessionList>(() => ({ "sessions": [DebugSession.node(), "[]"] }));
+export const DebugSessionMode = /* @__PURE__ */ contract<DebugSessionMode>(() => ("'read'"));
+export const DebugSessionRuntime = /* @__PURE__ */ contract<DebugSessionRuntime>(() => ({ "attached_at": "number", "closed_at?": "number", "instance": "string", "stream_error?": "string" }));
+export const DebugSessionState = /* @__PURE__ */ contract<DebugSessionState>(() => ([["'open'", "|", "'closed'"], "|", "'expired'"]));
+export const DebugSessions = /* @__PURE__ */ contract<DebugSessions>(() => ([["'forbid'", "|", "'read'"], "|", "'elevate'"]));
+export const DeclaredCriticality = /* @__PURE__ */ contract<DeclaredCriticality>(() => ({ "level": CriticalityLevel.node(), "owner": "string", "reason": "string", "set_at": "number", "source": "string" }));
+export const DeliveryFreeze = /* @__PURE__ */ contract<DeliveryFreeze>(() => ({ "actor": "string", "environment": "string", "from_ms": "number", "name": "string", "reason": "string", "scheduled_at": "number", "until_ms": "number" }));
+export const DeliveryHold = /* @__PURE__ */ contract<DeliveryHold>(() => ({ "actor": "string", "held_at": "number", "reason": "string", "selector?": HoldSelector.node() }));
+export const DeliveryHoldView = /* @__PURE__ */ contract<DeliveryHoldView>(() => ({ "audit": [HoldAuditEvent.node(), "[]"], "freezes?": [DeliveryFreeze.node(), "[]"], "hold?": DeliveryHold.node(), "threshold?": FailureThreshold.node() }));
+export const DeliveryMetrics = /* @__PURE__ */ contract<DeliveryMetrics>(() => ({ "change_attempts": "number", "change_failure_rate?": "number", "change_failures": "number", "channel?": "string", "deployments": "number", "lead_time_ms?": "number", "oldest_exposure_age_ms?": "number", "open_exposures": "number", "product": "string", "restores": "number", "time_to_restore_ms?": "number", "unrestored": "number" }));
+export const DeliveryReport = /* @__PURE__ */ contract<DeliveryReport>(() => ({ "environment": "string", "missing_data": "boolean", "rows": [DeliveryMetrics.node(), "[]"], "since_ms": "number", "until_ms": "number" }));
+export const DeliverySource = /* @__PURE__ */ contract<DeliverySource>(() => ([{ "kind": "'environment'", "name": "string" }, "|", { "kind": "'product'", "name": "string" }]));
+export const DependencyHoldView = /* @__PURE__ */ contract<DependencyHoldView>(() => ({ "contracts": [UnmetContract.node(), "[]"], "held_at": "number", "product": "string", "release_id": "string" }));
+export const DeploymentAttemptView = /* @__PURE__ */ contract<DeploymentAttemptView>(() => ({ "action?": "string", "cause?": DeploymentCause.node(), "created_at": "number", "detail?": "string", "from_version?": ["string", "|", "null"], "id": "string", "instance": "string", "lease_generation?": "string", "plan_id?": "string", "product": "string", "restore?": DeploymentCause.node(), "status": "string", "to_version": "string" }));
+export const DeploymentCause = /* @__PURE__ */ contract<DeploymentCause>(() => ({ "gate?": "string", "gate_value?": "string", "kind": DeploymentCauseKind.node(), "phase": DeploymentCausePhase.node(), "raw?": "string", "resources?": ["string", "[]"], "summary": "string", "truncated?": "boolean" }));
+export const DeploymentCauseKind = /* @__PURE__ */ contract<DeploymentCauseKind>(() => ([[[[[[[[[[[["'probe_failed'", "|", "'gate_breached'"], "|", "'command_exited'"], "|", "'not_ready'"], "|", "'target_unavailable'"], "|", "'compatibility_blocked'"], "|", "'placement_refused'"], "|", "'cleanup_failed'"], "|", "'restore_failed'"], "|", "'restored'"], "|", "'executor_failed'"], "|", "'host_not_restored'"], "|", "'drain_wait'"]));
+export const DeploymentCausePhase = /* @__PURE__ */ contract<DeploymentCausePhase>(() => ([[[[[["'admission'", "|", "'pull'"], "|", "'activate'"], "|", "'health_probe'"], "|", "'slo_gate'"], "|", "'cleanup'"], "|", "'restore'"]));
+export const DeploymentHistoryPage = /* @__PURE__ */ contract<DeploymentHistoryPage>(() => ({ "items": [DeploymentAttemptView.node(), "[]"], "next_cursor?": "string", "owner?": OwnerView.node() }));
+export const DerivedCriticality = /* @__PURE__ */ contract<DerivedCriticality>(() => ({ "age_ms": "number", "generated_at": "number", "imported_at": "number", "level": CriticalityLevel.node(), "reason": "string", "source": "string", "stale": "boolean" }));
+export const DerivedImportResult = /* @__PURE__ */ contract<DerivedImportResult>(() => ({ "applied": "number" }));
+export const DrillEvidence = /* @__PURE__ */ contract<DrillEvidence>(() => ({ "environments": "number", "file": "string", "integrity": "string", "plans": "number", "releases": "number", "restored_at_ms": "number", "schema": "string", "sha256": "string" }));
+export const EffectiveApprovalPolicy = /* @__PURE__ */ contract<EffectiveApprovalPolicy>(() => ({ "auto_signers?": ["string", "[]"], "configured": "boolean", "debug_session_max_ms?": "number", "debug_sessions?": DebugSessions.node(), "digest?": "string", "mode": "string", "quorums?": [QuorumRule.node(), "[]"], "require_human?": ["string", "[]"], "ttl_ms?": "number" }));
+export const EffectiveCriticality = /* @__PURE__ */ contract<EffectiveCriticality>(() => ({ "declared?": DeclaredCriticality.node(), "derived?": DerivedCriticality.node(), "effective?": CriticalityLevel.node() }));
+export const EligibleApprover = /* @__PURE__ */ contract<EligibleApprover>(() => ({ "collected": "boolean", "identity": "string", "key_id": "string" }));
+export const EndpointReachability = /* @__PURE__ */ contract<EndpointReachability>(() => ({ "consecutive_failures": "number", "last_success_at?": "number", "url": "string", "verdict": ReachabilityVerdict.node() }));
+export const EntryProgress = /* @__PURE__ */ contract<EntryProgress>(() => ({ "bytes_done": "number", "bytes_total": "number", "digest": "string", "kind": "string" }));
+export const EnvironmentConstraint = /* @__PURE__ */ contract<EnvironmentConstraint>(() => ({ "kind": "string", "name": "string", "value": "string" }));
+export const EnvironmentCriticality = /* @__PURE__ */ contract<EnvironmentCriticality>(() => ({ "declared?": EnvironmentDeclaredCriticality.node(), "derived?": EnvironmentDerivedCriticality.node(), "effective?": "string" }));
+export const EnvironmentDeclaredCriticality = /* @__PURE__ */ contract<EnvironmentDeclaredCriticality>(() => ({ "level": "string", "owner": "string", "reason": "string", "set_at": "number", "source": "string" }));
+export const EnvironmentDependencies = /* @__PURE__ */ contract<EnvironmentDependencies>(() => ({ "environment": "string", "holds": [DependencyHoldView.node(), "[]"], "products": [ProductDependencyView.node(), "[]"] }));
+export const EnvironmentDerivedCriticality = /* @__PURE__ */ contract<EnvironmentDerivedCriticality>(() => ({ "age_ms": "number", "generated_at": "number", "imported_at": "number", "level": "string", "reason": "string", "source": "string", "stale": "boolean" }));
+export const EnvironmentExposure = /* @__PURE__ */ contract<EnvironmentExposure>(() => ({ "criticality?": CriticalityLevel.node(), "deployed_release": "string", "environment": "string", "freshness": Freshness.node() }));
+export const EnvironmentGrace = /* @__PURE__ */ contract<EnvironmentGrace>(() => ({ "environment": "string", "grace_ends_at": "number", "in_grace": "boolean" }));
+export const EnvironmentInspectReport = /* @__PURE__ */ contract<EnvironmentInspectReport>(() => ({ "approval_policy?": "string", "cluster_namespaces?": [ClusterNamespaceStatus.node(), "[]"], "config?": [EnvironmentProductConfig.node(), "[]"], "constraints?": [EnvironmentConstraint.node(), "[]"], "criticality?": EnvironmentCriticality.node(), "delivery_freezes?": [DeliveryFreeze.node(), "[]"], "delivery_hold?": DeliveryHold.node(), "description": "string", "execution_note": "string", "exposure_grace_ms?": "number", "facts": { "[string]": "string" }, "id": "string", "identity_issuer?": IssuerStatus.node(), "identity_issuer_waiting?": ["string", "[]"], "latest_failures?": [DeploymentAttemptView.node(), "[]"], "latest_plan?": [EnvironmentPlanSummary.node(), "|", "null"], "lease": EnvironmentLeaseInspect.node(), "maintenance?": EnvironmentMaintenanceInspect.node(), "module_activations?": [ModuleActivationReceipt.node(), "[]"], "name": "string", "observed_runtime_digest?": "string", "observed_type_digest?": "string", "overlays?": { "[string]": "string" }, "owner?": OwnerView.node(), "preview?": PreviewInspect.node(), "retirement?": EnvironmentRetirement.node(), "sealed_recovery_warning?": "string", "subscriptions": [EnvironmentSubscriptionView.node(), "[]"], "terminal_outcomes?": [TerminalOutcomeProjection.node(), "[]"], "webhooks?": [WebhookEndpoint.node(), "[]"] }));
+export const EnvironmentLeaseInspect = /* @__PURE__ */ contract<EnvironmentLeaseInspect>(() => ({ "expires_at_ms?": ["number", "|", "null"], "generation?": ["number", "|", "null"], "held": "boolean", "owner?": ["string", "|", "null"], "status": "string" }));
+export const EnvironmentListEntry = /* @__PURE__ */ contract<EnvironmentListEntry>(() => ({ "delivery_held?": "boolean", "deployed_product_count": "number", "description": "string", "id": "string", "lease_held": "boolean", "name": "string", "subscription_count": "number" }));
+export const EnvironmentMaintenanceInspect = /* @__PURE__ */ contract<EnvironmentMaintenanceInspect>(() => ({ "detail?": "string", "eligibility": "string", "next_opens_at_ms?": "number", "open_until_ms?": "number", "windows": [EnvironmentMaintenanceWindow.node(), "[]"] }));
+export const EnvironmentMaintenanceWindow = /* @__PURE__ */ contract<EnvironmentMaintenanceWindow>(() => ({ "duration_minutes": "number", "identity": "string", "next_opens_at_ms?": "number", "start": "string", "timezone": "string", "weekdays": ["number", "[]"] }));
+export const EnvironmentPlanStepSummary = /* @__PURE__ */ contract<EnvironmentPlanStepSummary>(() => ({ "action": "string", "from?": ["string", "|", "null"], "id": "string", "instance?": "string", "order": "number", "product": "string", "release_id": "string", "target_changes?": [TargetChange.node(), "[]"], "to": "string" }));
+export const EnvironmentPlanSummary = /* @__PURE__ */ contract<EnvironmentPlanSummary>(() => ({ "approval?": PlanApprovalView.node(), "approval_brief?": ApprovalBrief.node(), "artifact_availability?": [ArtifactAvailability.node(), "[]"], "config_presets?": [ConfigPresetView.node(), "[]"], "created_at": "number", "digest?": "string", "id": "string", "state": "string", "status_detail?": "string", "step_count": "number", "steps?": [EnvironmentPlanStepSummary.node(), "[]"], "steps_truncated?": "boolean" }));
+export const EnvironmentProductConfig = /* @__PURE__ */ contract<EnvironmentProductConfig>(() => ({ "defaults?": { "[string]": "string" }, "digest?": "string", "environment?": { "[string]": "string" }, "overlay?": { "[string]": "string" }, "product": "string", "rotate_after?": { "[string]": "string" }, "secrets?": ["string", "[]"] }));
+export const EnvironmentRecipient = /* @__PURE__ */ contract<EnvironmentRecipient>(() => ({ "capability": "string", "fingerprint": "string", "public_key": "string", "recovery?": "boolean", "runtime_id": "string" }));
+export const EnvironmentRecipients = /* @__PURE__ */ contract<EnvironmentRecipients>(() => ({ "environment": "string", "recipients": [EnvironmentRecipient.node(), "[]"] }));
+export const EnvironmentResult = /* @__PURE__ */ contract<EnvironmentResult>(() => ({ "environment": "string", "status": EnvironmentStatus.node() }));
+export const EnvironmentRetirement = /* @__PURE__ */ contract<EnvironmentRetirement>(() => ({ "actor": "string", "reason": "string", "retired_at": "number" }));
+export const EnvironmentRuntimeReport = /* @__PURE__ */ contract<EnvironmentRuntimeReport>(() => ({ "components": [ObservedRuntimeComponent.node(), "[]"], "environment": "string", "supported_engines?": SupportedEngines.node(), "supported_executors?": SupportedExecutors.node() }));
+export const EnvironmentStatus = /* @__PURE__ */ contract<EnvironmentStatus>(() => ([[[[[[[{ "state": "'current'" }, "|", { "plan_id": "string", "state": "'applied'", "steps": "number" }], "|", { "plan_id": "string", "state": "'awaiting_runtime'", "steps": "number" }], "|", { "plan_id": "string", "state": "'awaiting_approval'", "steps": "number" }], "|", { "plan_id": "string", "reason": "string", "scope": "string", "state": "'held'", "steps": "number" }], "|", { "error": "string", "state": "'failed'" }], "|", { "retry_at": "number", "state": "'deferred'" }], "|", { "state": "'busy'" }]));
+export const EnvironmentSubscriptionView = /* @__PURE__ */ contract<EnvironmentSubscriptionView>(() => ({ "applied_overlay?": ["string", "|", "null"], "channel": "string", "delivery_hold?": DeliveryHold.node(), "deployed?": ["string", "|", "null"], "error?": ["string", "|", "null"], "head": "string", "health?": ["string", "|", "null"], "instance?": "string", "overlay_digest?": ["string", "|", "null"], "product": "string", "recall?": "string", "spec_drift?": SpecDriftView.node(), "state": "string" }));
+export const ExportAction = /* @__PURE__ */ contract<ExportAction>(() => (["'created'", "|", "'downloaded'"]));
+export const ExportEntry = /* @__PURE__ */ contract<ExportEntry>(() => ({ "audit_range?": AuditSequences.node(), "created_at_ms": "number", "environment?": "string", "events": [ExportEvent.node(), "[]"], "expired?": "boolean", "expires_at_ms?": "number", "file_name": "string", "id": "string", "kind": ExportKind.node(), "schema": "string", "sha256": "string", "size_bytes": "number" }));
+export const ExportEvent = /* @__PURE__ */ contract<ExportEvent>(() => ({ "action": ExportAction.node(), "at_ms": "number", "principal": "string", "reason": "string" }));
+export const ExportKind = /* @__PURE__ */ contract<ExportKind>(() => ([[["'support-bundle'", "|", "'audit-export'"], "|", "'recovery-bundle'"], "|", "'offline-receipt'"]));
+export const ExportList = /* @__PURE__ */ contract<ExportList>(() => ({ "exports": [ExportEntry.node(), "[]"] }));
+export const ExposureQueryResult = /* @__PURE__ */ contract<ExposureQueryResult>(() => ({ "component": "string", "matches": [ReleaseExposure.node(), "[]"], "range": "string" }));
+export const ExposureWaiver = /* @__PURE__ */ contract<ExposureWaiver>(() => ({ "actor": "string", "advisory_id": "string", "category": WaiverCategory.node(), "component?": "string", "expires_at": "number", "product?": "string", "reason": "string", "release_id?": "string", "scope": WaiverScopeKind.node() }));
+export const ExposureWaiverList = /* @__PURE__ */ contract<ExposureWaiverList>(() => ({ "waivers": [ExposureWaiver.node(), "[]"] }));
+export const FailureThreshold = /* @__PURE__ */ contract<FailureThreshold>(() => ({ "actor": "string", "count": "number", "environment": "string", "set_at": "number", "window_ms": "number" }));
+export const FeedbackEvent = /* @__PURE__ */ contract<FeedbackEvent>(() => ("'feedback.observation'"));
+export const FirstAdministrator = /* @__PURE__ */ contract<FirstAdministrator>(() => (["'configured'", "|", "'missing'"]));
+export const FleetCertificateSummary = /* @__PURE__ */ contract<FleetCertificateSummary>(() => ({ "near_expiry?": "boolean", "nearest_expires_at": "number", "renewal_failing?": "number" }));
+export const FleetEnvironmentRow = /* @__PURE__ */ contract<FleetEnvironmentRow>(() => ({ "awaiting_approval?": "boolean", "certificates?": FleetCertificateSummary.node(), "criticality?": "string", "description": "string", "drifted_instances?": "number", "health_summary": "string", "id": "string", "latest_plan_state?": ["string", "|", "null"], "lease_held": "boolean", "name": "string", "open_exposures?": [OpenEnvironmentExposure.node(), "[]"], "owner?": "string", "posture": "string", "products_behind": "number", "products_current": "number", "products_missing": "number", "runtimes?": [ProcessExecutors.node(), "[]"], "subscription_count": "number", "unhealthy": "boolean", "unrouted?": "boolean" }));
+export const FleetStatusReport = /* @__PURE__ */ contract<FleetStatusReport>(() => ({ "environment_count": "number", "environments": [FleetEnvironmentRow.node(), "[]"], "environments_behind": "number", "environments_current": "number", "environments_empty": "number", "environments_unhealthy": "number", "promotion_policies?": [ChannelPromotionPolicyStatus.node(), "[]"], "replicas?": [ProcessExecutors.node(), "[]"], "server_version?": "string" }));
+export const Freshness = /* @__PURE__ */ contract<Freshness>(() => ([[{ "kind": "'hub'" }, "|", { "imported_at": "number", "kind": "'as_of_last_bundle_import'" }], "|", { "kind": "'unknown'" }]));
+export const GrantRuleList = /* @__PURE__ */ contract<GrantRuleList>(() => ({ "generation": "number", "rules": [GrantRuleView.node(), "[]"], "unreadable?": [UnreadableGrantRule.node(), "[]"] }));
+export const GrantRuleView = /* @__PURE__ */ contract<GrantRuleView>(() => ({ "applied?": "boolean", "created_at_ms": "number", "created_by": "string", "declared_by_config": "boolean", "not_applied_reason?": "string", "reason": "string", "rule": OidcGrantRule.node() }));
+export const GroupApprovers = /* @__PURE__ */ contract<GroupApprovers>(() => ({ "approvers": [EligibleApprover.node(), "[]"], "group?": "string" }));
+export const HealthCheck = /* @__PURE__ */ contract<HealthCheck>(() => ({ "message?": "string", "name": "string", "state": HealthCheckState.node() }));
+export const HealthCheckState = /* @__PURE__ */ contract<HealthCheckState>(() => ([[["'healthy'", "|", "'repairing'"], "|", "'warning'"], "|", "'failing'"]));
+export const HoldAuditEvent = /* @__PURE__ */ contract<HoldAuditEvent>(() => ({ "action": "string", "actor": "string", "at": "number", "reason": "string", "selector?": HoldSelector.node() }));
+export const HoldSelector = /* @__PURE__ */ contract<HoldSelector>(() => ({ "environments": ["string", "[]"], "selector": "string" }));
+export const ImpactRefusal = /* @__PURE__ */ contract<ImpactRefusal>(() => ({ "contract": "string", "dependent": "string" }));
+export const ImportJob = /* @__PURE__ */ contract<ImportJob>(() => ({ "actor": "string", "archive_digest?": "string", "bundle": "string", "dry_run": "boolean", "environment": "string", "finished_at_ms?": "number", "id": "string", "preview?": BindPreview.node(), "progress?": [EntryProgress.node(), "[]"], "refusal?": "string", "schema": "string", "started_at_ms": "number", "state": ImportState.node(), "upgrade": "string" }));
+export const ImportJobList = /* @__PURE__ */ contract<ImportJobList>(() => ({ "jobs": [ImportJob.node(), "[]"] }));
+export const ImportState = /* @__PURE__ */ contract<ImportState>(() => ([[["'running'", "|", "'succeeded'"], "|", "'failed'"], "|", "'previewed'"]));
+export const InstalledRevocations = /* @__PURE__ */ contract<InstalledRevocations>(() => ({ "error?": "string", "file": "string", "installed_at?": "number", "issued_at?": "number", "revoked_keys": "number", "sequence?": "number", "signer_key_id?": "string" }));
+export const InstanceExplainBlocker = /* @__PURE__ */ contract<InstanceExplainBlocker>(() => ({ "check": "string", "evidence": "string", "unblock": "string" }));
+export const InstanceExplainReport = /* @__PURE__ */ contract<InstanceExplainReport>(() => ({ "blockers": [InstanceExplainBlocker.node(), "[]"], "environment": "string", "instance": "string", "next_change?": InstanceNextChange.node() }));
+export const InstanceNextChange = /* @__PURE__ */ contract<InstanceNextChange>(() => ({ "action": "string", "deployed?": "string", "head": "string" }));
+export const IssuerStatus = /* @__PURE__ */ contract<IssuerStatus>(() => ({ "candidate?": [IssuerSummary.node(), "|", "null"], "current?": [IssuerSummary.node(), "|", "null"], "next?": [IssuerSummary.node(), "|", "null"], "previous?": [IssuerSummary.node(), "|", "null"], "requested?": ["number", "|", "null"] }));
+export const IssuerSummary = /* @__PURE__ */ contract<IssuerSummary>(() => ({ "fingerprint": "string", "generation": "number", "recipients": ["string", "[]"] }));
+export const LabelAction = /* @__PURE__ */ contract<LabelAction>(() => (["'set'", "|", "'clear'"]));
+export const LabelChange = /* @__PURE__ */ contract<LabelChange>(() => ({ "action": LabelAction.node(), "actor": "string", "at": "number", "id": "string", "key": "string", "reason?": "string", "sequence": "number", "value?": "string" }));
+export const LabelView = /* @__PURE__ */ contract<LabelView>(() => ({ "set_at?": "number", "set_by?": "string", "value": "string" }));
+export const LiveWorkload = /* @__PURE__ */ contract<LiveWorkload>(() => ({ "kind": "string", "name": "string" }));
+export const ManagementLifecycleResult = /* @__PURE__ */ contract<ManagementLifecycleResult>(() => ({ "cancel?": ApplyCancelResult.node(), "digest?": "string", "message": "string", "operation": "string", "replaced_head?": "string", "resource?": "string", "steps?": [ApplyStepResult.node(), "[]"], "version": "number" }));
+export const MatchedExposure = /* @__PURE__ */ contract<MatchedExposure>(() => ({ "advisory_id": "string", "component": "string", "component_version": "string", "grace?": [EnvironmentGrace.node(), "[]"], "release": "string", "release_id": "string", "severity": Severity.node(), "waiver?": ExposureWaiver.node() }));
+export const MigrationDeclaration = /* @__PURE__ */ contract<MigrationDeclaration>(() => ({ "checkpoints": [CheckpointDecl.node(), "[]"], "compatibility": CompatibilityEvidence.node(), "profile": "string", "source": PackagePin.node(), "target": PackagePin.node(), "version": "number" }));
+export const MigrationListEntry = /* @__PURE__ */ contract<MigrationListEntry>(() => ({ "environment": "string", "id": "string", "name": "string", "status": MigrationStatus.node() }));
+export const MigrationPage = /* @__PURE__ */ contract<MigrationPage>(() => ({ "items": [MigrationListEntry.node(), "[]"], "next_cursor?": "string" }));
+export const MigrationRecord = /* @__PURE__ */ contract<MigrationRecord>(() => ({ "approval_digest": "string", "backup_receipt_digest?": "string", "declaration": MigrationDeclaration.node(), "environment": "string", "fence_generation": "number", "identity_digest": "string", "name": "string", "partition?": "string", "pending_plan_id?": "string", "pending_rollback_plan_id?": "string", "receipts": [CheckpointReceipt.node(), "[]"], "status": MigrationStatus.node() }));
+export const MigrationStatus = /* @__PURE__ */ contract<MigrationStatus>(() => ([[[[["'admitted'", "|", "'running'"], "|", "'succeeded'"], "|", "'failed'"], "|", "'rolled_back'"], "|", "'recovery_required'"]));
+export const ModuleActivationReceipt = /* @__PURE__ */ contract<ModuleActivationReceipt>(() => ({ "closure_digest": "string", "environment": "string", "module_digest": "string", "module_id": "string", "pin_digest": "string", "product": "string", "receipt_digest": "string", "release": "string", "runtime_digest": "string", "schema": "string", "type_digest": "string" }));
+export const ObservedInitJob = /* @__PURE__ */ contract<ObservedInitJob>(() => ({ "exit_code?": "number", "name": "string", "status": "string" }));
+export const ObservedModelRuntime = /* @__PURE__ */ contract<ObservedModelRuntime>(() => ({ "accelerator?": "string", "variant": "string", "verified_weight_digest": "string" }));
+export const ObservedRuntimeComponent = /* @__PURE__ */ contract<ObservedRuntimeComponent>(() => ({ "executor_kind": "string", "health?": "string", "last_init_job?": ObservedInitJob.node(), "model_runtime?": ObservedModelRuntime.node(), "product": "string", "units?": [ObservedRuntimeUnit.node(), "[]"] }));
+export const ObservedRuntimeUnit = /* @__PURE__ */ contract<ObservedRuntimeUnit>(() => ({ "health?": "string", "image_digest": "string", "name": "string", "restart_policy": "string", "running": "boolean" }));
+export const OidcClientDiscovery = /* @__PURE__ */ contract<OidcClientDiscovery>(() => ({ "audience": "string", "client_id": "string", "display_name?": "string", "issuer": "string", "scopes": ["string", "[]"] }));
+export const OidcGrantRule = /* @__PURE__ */ contract<OidcGrantRule>(() => ({ "capabilities": ["string", "[]"], "channels?": ["string", "[]"], "environment?": ["string", "|", "null"], "kind?": ["string", "|", "null"], "products?": ["string", "[]"], "value": "string" }));
+export const OpenEnvironmentExposure = /* @__PURE__ */ contract<OpenEnvironmentExposure>(() => ({ "advisory_id": "string", "age_ms": "number", "first_seen_at": "number", "grace_ends_at?": "number", "in_grace?": "boolean", "overdue?": "boolean", "release": "string", "severity": "string" }));
+export const OperationalEvent = /* @__PURE__ */ contract<OperationalEvent>(() => ([[[[[[[[["'plan.held'", "|", "'plan.awaiting_approval'"], "|", "'import.failed'"], "|", "'backup.stale'"], "|", "'clock.drift'"], "|", "'trust.expiring'"], "|", "'runner.attestation_refused'"], "|", "'release.recalled'"], "|", "'hold.automatic'"], "|", "'health.stale'"]));
+export const OwnerReachability = /* @__PURE__ */ contract<OwnerReachability>(() => ({ "endpoints?": [EndpointReachability.node(), "[]"], "verdict": ReachabilityVerdict.node() }));
+export const OwnerView = /* @__PURE__ */ contract<OwnerView>(() => ({ "contact": "string", "endpoints?": ["string", "[]"], "reachability?": OwnerReachability.node() }));
+export const PaceAdmitAudit = /* @__PURE__ */ contract<PaceAdmitAudit>(() => ({ "action": "string", "actor": "string", "at": "number", "reason": "string" }));
+export const PaceInstanceProgress = /* @__PURE__ */ contract<PaceInstanceProgress>(() => ({ "early_admission?": PaceAdmitAudit.node(), "eligible_at_ms?": "number", "environment": "string", "instance": "string", "next_opens_at_ms?": "number", "state": PaceInstanceState.node() }));
+export const PaceInstanceState = /* @__PURE__ */ contract<PaceInstanceState>(() => ([[["'started'", "|", "'admitted'"], "|", "'waiting'"], "|", "'paused'"]));
+export const PaceProgress = /* @__PURE__ */ contract<PaceProgress>(() => ({ "duration_ms": "number", "instances": [PaceInstanceProgress.node(), "[]"], "promoted_at_ms": "number", "release": "string" }));
+export const PackageMigrationResult = /* @__PURE__ */ contract<PackageMigrationResult>(() => ({ "record": MigrationRecord.node(), "version": "number" }));
+export const PackagePin = /* @__PURE__ */ contract<PackagePin>(() => ({ "digest": "string", "product": "string", "version": "string" }));
+export const PendingPlanContent = /* @__PURE__ */ contract<PendingPlanContent>(() => ({ "environment": "string", "missing": ["string", "[]"], "plan_id": "string", "releases": ["string", "[]"], "state": "string" }));
+export const PlanApprovalView = /* @__PURE__ */ contract<PlanApprovalView>(() => ({ "policy_provider?": "string", "reason?": "string", "source": "string" }));
+export const PlanApprovalsView = /* @__PURE__ */ contract<PlanApprovalsView>(() => ({ "collected?": [CollectedApproval.node(), "[]"], "eligible?": [GroupApprovers.node(), "[]"], "exclude_requester": "boolean", "groups?": ["string", "[]"], "missing": "number", "plan_digest": "string", "plan_id": "string", "purpose": "string", "required": "number" }));
+export const PlanRunway = /* @__PURE__ */ contract<PlanRunway>(() => ({ "blocked_by?": CredentialRunway.node(), "environment": "string", "plan_id": "string", "plan_state": "string", "window_opens_at_ms?": "number" }));
+export const PlanRunways = /* @__PURE__ */ contract<PlanRunways>(() => ({ "artifacts?": [ArtifactRunway.node(), "[]"], "plans": [PlanRunway.node(), "[]"] }));
+export const PreviewInspect = /* @__PURE__ */ contract<PreviewInspect>(() => ({ "expires_at": "number", "pin_digest": "string", "plan_digest": "string", "status": "string", "teardown_at?": "number", "teardown_reason?": "string" }));
+export const ProcessExecutors = /* @__PURE__ */ contract<ProcessExecutors>(() => ({ "checked_in_at": "number", "engines?": ["string", "[]"], "executors?": ["string", "[]"], "id": "string", "kind": ProcessKind.node(), "version?": "string" }));
+export const ProcessKind = /* @__PURE__ */ contract<ProcessKind>(() => ([["'replica'", "|", "'runtime'"], "|", "'local'"]));
+export const ProductDependencyView = /* @__PURE__ */ contract<ProductDependencyView>(() => ({ "impact": ProductImpact.node(), "product": "string", "requirements": [RequirementView.node(), "[]"], "state": "string", "version?": "string" }));
+export const ProductImpact = /* @__PURE__ */ contract<ProductImpact>(() => ({ "remove?": ImpactRefusal.node(), "rollback?": ImpactRefusal.node(), "upgrade?": ImpactRefusal.node() }));
+export const ProviderView = /* @__PURE__ */ contract<ProviderView>(() => ([[{ "contract": "string", "granted?": "boolean", "instance?": "string", "product": "string", "release": "string", "state": "'unique'" }, "|", { "state": "'absent'" }], "|", { "products": ["string", "[]"], "state": "'ambiguous'" }]));
+export const QuorumPurpose = /* @__PURE__ */ contract<QuorumPurpose>(() => ([[[["'execute_plan'", "|", "'rollback'"], "|", "'skip_gates'"], "|", "'downgrade'"], "|", "'debug_elevate'"]));
+export const QuorumRule = /* @__PURE__ */ contract<QuorumRule>(() => ({ "exclude_requester?": "boolean", "groups?": ["string", "[]"], "min_criticality?": "string", "n": "number", "purpose": QuorumPurpose.node() }));
+export const ReachabilityVerdict = /* @__PURE__ */ contract<ReachabilityVerdict>(() => ([[["'unconfigured'", "|", "'unreachable'"], "|", "'reachable'"], "|", "'unknown'"]));
+export const RecallEnvironmentRemoval = /* @__PURE__ */ contract<RecallEnvironmentRemoval>(() => ({ "done": "number", "environment": "string", "total": "number" }));
+export const RecallOutOfScopeHolder = /* @__PURE__ */ contract<RecallOutOfScopeHolder>(() => ({ "environment": "string", "status": "string" }));
+export const RecallRangeExclusionView = /* @__PURE__ */ contract<RecallRangeExclusionView>(() => ({ "actor": "string", "reason": "string", "recorded_at": "number", "version": "string" }));
+export const RecallRangePage = /* @__PURE__ */ contract<RecallRangePage>(() => ({ "items": [RecallRangeView.node(), "[]"] }));
+export const RecallRangeView = /* @__PURE__ */ contract<RecallRangeView>(() => ({ "actor": "string", "before?": "string", "covers_future": "boolean", "exclusions?": [RecallRangeExclusionView.node(), "[]"], "from": "string", "product": "string", "reason": "string", "recorded_at": "number" }));
+export const RecallRemovalProgress = /* @__PURE__ */ contract<RecallRemovalProgress>(() => ({ "deployed": "string", "environment": "string", "instance": "string", "remaining": "boolean" }));
+export const RecallView = /* @__PURE__ */ contract<RecallView>(() => ({ "covers_future": "boolean", "failing_instance_count?": "number", "failing_instances?": ["string", "[]"], "failing_max_instances?": "number", "failing_max_share?": "number", "failing_share?": "number", "healthy_share?": "number", "out_of_scope?": [RecallOutOfScopeHolder.node(), "[]"], "policy_id?": "string", "policy_version?": "string", "principal_kind?": "string", "range?": "string", "reason?": "string", "recalled_at?": "number", "recalled_by?": "string", "release": "string", "removal_environments?": [RecallEnvironmentRemoval.node(), "[]"], "removal_progress?": [RecallRemovalProgress.node(), "[]"], "removal_scope?": ["string", "[]"], "widenings?": [RecallWidening.node(), "[]"] }));
+export const RecallWidening = /* @__PURE__ */ contract<RecallWidening>(() => ({ "environments?": ["string", "[]"], "fleet_wide": "boolean", "principal_kind": "string", "reason": "string", "widened_at": "number", "widened_by": "string" }));
+export const ReleaseContent = /* @__PURE__ */ contract<ReleaseContent>(() => ({ "content": [ContentItem.node(), "[]"], "id": "string", "product": "string", "referenced_by": ["string", "[]"], "version": "string" }));
+export const ReleaseExposure = /* @__PURE__ */ contract<ReleaseExposure>(() => ({ "channels": ["string", "[]"], "component": "string", "component_version": "string", "criticality?": CriticalityLevel.node(), "environments": [EnvironmentExposure.node(), "[]"], "product": "string", "product_criticality?": CriticalityLevel.node(), "release": "string", "release_id": "string", "version": "string" }));
+export const ReleaseListEntry = /* @__PURE__ */ contract<ReleaseListEntry>(() => ({ "digest": "string", "id": "string", "product": "string", "version": "string" }));
+export const ReleasePage = /* @__PURE__ */ contract<ReleasePage>(() => ({ "items": [ReleaseListEntry.node(), "[]"], "next_cursor?": "string" }));
+export const RequirementView = /* @__PURE__ */ contract<RequirementView>(() => ({ "contract": "string", "minimum": "string", "optional": "boolean", "provider": ProviderView.node() }));
+export const RunnerAuth = /* @__PURE__ */ contract<RunnerAuth>(() => (["'client_certificate'", "|", "'bearer'"]));
+export const RuntimeCredentialRevoked = /* @__PURE__ */ contract<RuntimeCredentialRevoked>(() => ({ "credential_id": "string", "environment": "string", "revoked_at": "number", "unopenable?": ["string", "[]"] }));
+export const RuntimeEnrollmentIssued = /* @__PURE__ */ contract<RuntimeEnrollmentIssued>(() => ({ "environment": "string", "expires_at": "number", "token": "string" }));
+export const RuntimeRunner = /* @__PURE__ */ contract<RuntimeRunner>(() => ({ "attestation?": RuntimeRunnerAttestation.node(), "auth?": RunnerAuth.node(), "created_at?": "number", "created_by?": "string", "environment": "string", "id": "string", "instances": [RuntimeRunnerInstance.node(), "[]"], "revoke_reason?": "string", "revoked_at?": "number", "revoked_by?": "string", "sealing_fingerprint?": "string", "state": "string" }));
+export const RuntimeRunnerAttestation = /* @__PURE__ */ contract<RuntimeRunnerAttestation>(() => ({ "bound_at?": "number", "checked_at?": "number", "evidence_digest?": "string", "key_fingerprint?": "string", "last_refusal?": "string", "last_refused_at?": "number" }));
+export const RuntimeRunnerInstance = /* @__PURE__ */ contract<RuntimeRunnerInstance>(() => ({ "holds_lease": "boolean", "instance_id": "string", "last_heartbeat_at?": "number", "last_inventory_at?": "number", "last_work_at?": "number", "runtime_version?": "string", "skew?": "string" }));
+export const RuntimeRunnerList = /* @__PURE__ */ contract<RuntimeRunnerList>(() => ({ "runners": [RuntimeRunner.node(), "[]"] }));
+export const ScanEvidence = /* @__PURE__ */ contract<ScanEvidence>(() => ({ "exit_code": "number", "scanned_at_ms": "number", "scanner": "string", "stderr_sha256": "string", "stdout_sha256": "string", "summary": "string" }));
+export const SealedSecretEntry = /* @__PURE__ */ contract<SealedSecretEntry>(() => ({ "age_ms?": "number", "digest": "string", "instance": "string", "key": "string", "overdue?": "boolean", "recipients": ["string", "[]"], "rotate_after?": "string", "sealed?": SealedValue.node(), "secret": "string", "set_at": "number", "set_by": "string" }));
+export const SealedSecretList = /* @__PURE__ */ contract<SealedSecretList>(() => ({ "environment": "string", "recovery_key?": "string", "secrets": [SealedSecretEntry.node(), "[]"] }));
+export const SealedValue = /* @__PURE__ */ contract<SealedValue>(() => ({ "ciphertext": "string", "format_version": "number", "wraps": [SealedWrap.node(), "[]"] }));
+export const SealedWrap = /* @__PURE__ */ contract<SealedWrap>(() => ({ "encapsulated_key": "string", "fingerprint": "string", "wrapped_key": "string" }));
+export const ServiceStatus = /* @__PURE__ */ contract<ServiceStatus>(() => ({ "backup?": BackupHealth.node(), "capabilities": ["string", "[]"], "clock?": ClockHealth.node(), "contracts": ["string", "[]"], "first_administrator?": FirstAdministrator.node(), "profile": "string", "replica_executors_differ?": ["string", "[]"], "status": "string", "stored_grant_rules_withheld?": "number", "trust?": TrustStatus.node(), "version?": "string" }));
+export const Severity = /* @__PURE__ */ contract<Severity>(() => ([[[["'info'", "|", "'low'"], "|", "'medium'"], "|", "'high'"], "|", "'critical'"]));
+export const SignerValidity = /* @__PURE__ */ contract<SignerValidity>(() => (["'not_recorded'", "|", "'recorded'"]));
+export const SigningRoot = /* @__PURE__ */ contract<SigningRoot>(() => ({ "error?": "string", "file": "string", "purpose": "string", "signer_validity?": SignerValidity.node(), "signers": [TrustedSignerView.node(), "[]"], "source": TrustSource.node() }));
+export const SpecDriftObject = /* @__PURE__ */ contract<SpecDriftObject>(() => ({ "fields?": ["string", "[]"], "kind": "string", "name": "string", "status": "string" }));
+export const SpecDriftView = /* @__PURE__ */ contract<SpecDriftView>(() => ({ "objects?": [SpecDriftObject.node(), "[]"], "status": "string" }));
+export const StagedBundle = /* @__PURE__ */ contract<StagedBundle>(() => ({ "archive_digest?": "string", "chunked": "boolean", "environment?": "string", "expires_at_ms?": "number", "file": "string", "plan_id?": "string", "size_bytes": "number", "unreadable?": "string", "upgrade?": "string" }));
+export const StaleTarget = /* @__PURE__ */ contract<StaleTarget>(() => ({ "kind": "string", "name": "string" }));
+export const StatusDependencyHold = /* @__PURE__ */ contract<StatusDependencyHold>(() => ({ "contracts": [UnmetContract.node(), "[]"], "held_at": "number", "release_id": "string" }));
+export const StatusRow = /* @__PURE__ */ contract<StatusRow>(() => ({ "certificate?": CertificateStatus.node(), "channel": "string", "cluster_namespace?": "string", "delivery_hold?": DeliveryHold.node(), "dependency_hold?": StatusDependencyHold.node(), "deployed?": ["string", "|", "null"], "error?": ["string", "|", "null"], "head": "string", "health?": ["string", "|", "null"], "health_checks?": [HealthCheck.node(), "[]"], "health_observed_at_ms?": "number", "instance?": "string", "overlay_stale?": "boolean", "owner?": "string", "product": "string", "recall?": "string", "spec_drift?": SpecDriftView.node(), "unmanaged?": LiveWorkload.node() }));
+export const SupportedEngines = /* @__PURE__ */ contract<SupportedEngines>(() => ([{ "engines": ["string", "[]"], "processes": [ProcessExecutors.node(), "[]"], "state": "'known'" }, "|", { "processes?": [ProcessExecutors.node(), "[]"], "reason": "string", "state": "'unknown'" }]));
+export const SupportedExecutors = /* @__PURE__ */ contract<SupportedExecutors>(() => ([{ "executors": ["string", "[]"], "processes": [ProcessExecutors.node(), "[]"], "state": "'known'" }, "|", { "processes?": [ProcessExecutors.node(), "[]"], "reason": "string", "state": "'unknown'" }]));
+export const TargetChange = /* @__PURE__ */ contract<TargetChange>(() => ({ "field_count?": "number", "fields?": [TargetFieldChange.node(), "[]"], "kind": "string", "live_digest": "string", "name": "string" }));
+export const TargetFieldChange = /* @__PURE__ */ contract<TargetFieldChange>(() => ({ "field": "string", "from?": "string", "to?": "string" }));
+export const TerminalOutcomeProjection = /* @__PURE__ */ contract<TerminalOutcomeProjection>(() => ({ "attempts": "number", "binding_digest": "string", "claim_until?": ["number", "|", "null"], "configuration_digest": "string", "configuration_id": "string", "delivered_at?": ["number", "|", "null"], "delivery_lag_ms": "number", "delivery_state": "string", "deployment_id": "string", "environment_id": "string", "event_id": "string", "next_attempt_at": "number", "observed_at": "number", "plan_digest": "string", "plan_id": "string", "product": "string", "release_digest": "string", "release_id": "string", "schema": "string", "terminal_state": "string" }));
+export const TickReport = /* @__PURE__ */ contract<TickReport>(() => ({ "environments": [EnvironmentResult.node(), "[]"] }));
+export const TrustPosture = /* @__PURE__ */ contract<TrustPosture>(() => ({ "critical_days": "number", "revocation_list?": InstalledRevocations.node(), "runtime_client_cert_required?": "boolean", "signing": [SigningRoot.node(), "[]"], "status": TrustStatus.node(), "tls": [CertificateEntry.node(), "[]"], "warning_days": "number" }));
+export const TrustSource = /* @__PURE__ */ contract<TrustSource>(() => (["'loaded'", "|", "'file'"]));
+export const TrustStatus = /* @__PURE__ */ contract<TrustStatus>(() => ([[["'ok'", "|", "'warning'"], "|", "'critical'"], "|", "'expired'"]));
+export const TrustedSignerView = /* @__PURE__ */ contract<TrustedSignerView>(() => ({ "identity": "string", "key_id": "string", "not_after?": "number", "not_before?": "number", "revoked": "boolean" }));
+export const UnmetContract = /* @__PURE__ */ contract<UnmetContract>(() => ({ "candidates?": ["string", "[]"], "contract": "string", "minimum": "string" }));
+export const UnreadableGrantRule = /* @__PURE__ */ contract<UnreadableGrantRule>(() => ({ "reason": "string", "value": "string" }));
+export const WaiverCategory = /* @__PURE__ */ contract<WaiverCategory>(() => ([["'false_positive'", "|", "'mitigated'"], "|", "'upstream_dependency'"]));
+export const WaiverScopeKind = /* @__PURE__ */ contract<WaiverScopeKind>(() => ([[["'global'", "|", "'product'"], "|", "'component'"], "|", "'release'"]));
+export const WebhookDelivery = /* @__PURE__ */ contract<WebhookDelivery>(() => ({ "attempts": "number", "delivered_at?": "number", "event": "string", "id": "string", "last_error?": "string", "next_attempt_at": "number", "sources?": [DeliverySource.node(), "[]"], "state": "string", "url": "string" }));
+export const WebhookDeliveryPage = /* @__PURE__ */ contract<WebhookDeliveryPage>(() => ({ "items": [WebhookDelivery.node(), "[]"], "next_cursor?": "string" }));
+export const WebhookEndpoint = /* @__PURE__ */ contract<WebhookEndpoint>(() => ({ "events?": [WebhookEvent.node(), "[]"], "feedback?": [FeedbackEvent.node(), "[]"], "operational?": [OperationalEvent.node(), "[]"], "secret_env": "string", "url": "string" }));
+export const WebhookEvent = /* @__PURE__ */ contract<WebhookEvent>(() => ([["'apply.succeeded'", "|", "'apply.failed'"], "|", "'apply.rolled_back'"]));
+export const CompatibilityReportOrNull = /* @__PURE__ */ contract<CompatibilityReport | null>(() => ([CompatibilityReport.node(), "|", "null"]));
+export const StagedBundleArray = /* @__PURE__ */ contract<StagedBundle[]>(() => ([StagedBundle.node(), "[]"]));
+export const EnvironmentListEntryArray = /* @__PURE__ */ contract<EnvironmentListEntry[]>(() => ([EnvironmentListEntry.node(), "[]"]));
+export const StatusRowArray = /* @__PURE__ */ contract<StatusRow[]>(() => ([StatusRow.node(), "[]"]));
+export const CanaryDesignationArray = /* @__PURE__ */ contract<CanaryDesignation[]>(() => ([CanaryDesignation.node(), "[]"]));
+export const OwnerViewOrNull = /* @__PURE__ */ contract<OwnerView | null>(() => ([OwnerView.node(), "|", "null"]));
+export const WebhookEndpointArray = /* @__PURE__ */ contract<WebhookEndpoint[]>(() => ([WebhookEndpoint.node(), "[]"]));
+export const LabelChangeArray = /* @__PURE__ */ contract<LabelChange[]>(() => ([LabelChange.node(), "[]"]));
 
 export const TENKAI_CONTRACT = "tenkai.http.v1";

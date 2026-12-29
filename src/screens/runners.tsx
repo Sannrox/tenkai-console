@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { apiRoot, request } from "../api/http";
-import type {
-  EnvironmentListEntry,
+import {
+  EnvironmentListEntryArray,
   RuntimeCredentialRevoked,
   RuntimeEnrollmentIssued,
-  RuntimeEnrollmentRequest,
-  RuntimeRevokeRequest,
+  type RuntimeEnrollmentRequest,
+  type RuntimeRevokeRequest,
   RuntimeRunnerList,
 } from "../api/tenkai.gen";
 import { isRefused, useSession } from "../auth/session";
@@ -62,7 +62,7 @@ export const Runners = () => {
   }, []);
   const runners = useQuery({
     queryKey: ["runners", token],
-    queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),
+    queryFn: () => request(RuntimeRunnerList, "v1/runners", { token }),
     enabled: token !== undefined,
     retry: false,
     refetchInterval: AGE_TICK_MS,
@@ -70,7 +70,7 @@ export const Runners = () => {
   // Same key and request as the delivery list, so the cache is shared.
   const environments = useQuery({
     queryKey: ["environments", token],
-    queryFn: () => request<EnvironmentListEntry[]>("v1/environments", { token }),
+    queryFn: () => request(EnvironmentListEntryArray, "v1/environments", { token }),
     enabled: token !== undefined,
     retry: false,
   });
@@ -211,7 +211,8 @@ export const Enroll = ({
     setOutcome(null);
     try {
       setIssued(
-        await request<RuntimeEnrollmentIssued>(
+        await request(
+          RuntimeEnrollmentIssued,
           `v1/environments/${encodeURIComponent(environment)}/runtime-enrollments`,
           {
             token,
@@ -317,6 +318,7 @@ export const Enroll = ({
 /** Revoke one enrolled runner: a reason, then a confirmation naming it. */
 export const Revoke = ({ row, token }: { row: RunnerRow; token: string }) => {
   const revoke = useManagementCall(
+    RuntimeCredentialRevoked,
     token,
     `environment:${row.environment}`,
     "management",

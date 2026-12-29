@@ -4,7 +4,7 @@ import type { OidcClientDiscovery } from "../api/tenkai.gen";
 import { signInWithHost } from "../auth/identity";
 import { beginSignIn, providerLabel } from "../auth/oidc";
 import { useSession } from "../auth/session";
-import { Button, Centered } from "../ui/kit";
+import { Button, Centered, Notice } from "../ui/kit";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -44,8 +44,17 @@ export const tokenRefusal = (status: number): string | undefined => {
   return undefined;
 };
 
+/** The server's sign-in settings came back unusable or not at all. */
+export const SETTINGS_UNREAD = "Single sign-on settings could not be read. Reload to try again.";
+
 /** Decision 5F: one button to the organisation's sign-in, token as fallback. */
-export const SignIn = ({ settings }: { settings: OidcClientDiscovery | null }) => {
+export const SignIn = ({
+  settings,
+  settingsUnread,
+}: {
+  settings: OidcClientDiscovery | null;
+  settingsUnread: boolean;
+}) => {
   const ended = useSession((state) => state.ended);
   const [useToken, setUseToken] = useState(settings === null);
   const [error, setError] = useState<string>();
@@ -72,6 +81,11 @@ export const SignIn = ({ settings }: { settings: OidcClientDiscovery | null }) =
       <p className="mt-0 mb-4 text-xs text-muted">{heading.subtitle}</p>
       {ended === "expired" && (
         <p className="mb-3 text-xs text-warning">Session expired. Sign in again.</p>
+      )}
+      {settingsUnread && (
+        <div className="mb-3">
+          <Notice tone="bad">{SETTINGS_UNREAD}</Notice>
+        </div>
       )}
       {settings && (
         <Button
@@ -152,7 +166,8 @@ const TokenForm = () => {
     event.preventDefault();
     setError(undefined);
     try {
-      await request("v1/fleet/status", { token });
+      // Only the status counts: a body this console cannot read is still an accepted token.
+      await request(() => null, "v1/fleet/status", { token });
       signIn({
         kind: "token",
         accessToken: token,

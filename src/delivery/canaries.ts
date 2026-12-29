@@ -45,19 +45,15 @@ export const fetchCanaries = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<CanariesLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(canariesPath, { token }, fetcher);
+    const rows = await request(Designation.array(), canariesPath, { token }, fetcher);
+    return {
+      kind: "ok",
+      value: rows.toSorted((left, right) => left.environment.localeCompare(right.environment)),
+    };
   } catch (error) {
     return failedLoad(error);
   }
-  const rows = Designation.array()(raw);
-  return rows instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : {
-        kind: "ok",
-        value: rows.toSorted((left, right) => left.environment.localeCompare(right.environment)),
-      };
 };
 
 /** POST body: exactly the selector, never a name list the browser built. */

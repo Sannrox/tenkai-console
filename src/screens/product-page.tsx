@@ -2,7 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useRouterState, useSearch } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { request } from "../api/http";
-import type { ChangeEventPage, EffectiveCriticality } from "../api/tenkai.gen";
+import {
+  ChangeEventPage,
+  EffectiveCriticality,
+  ManagementLifecycleResult,
+} from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import { channelMatrix, fleetTableRows } from "../delivery/configuration";
 import { recallEvents } from "../delivery/exposure";
@@ -37,8 +41,20 @@ export const ProductPage = () => {
   const delivery = useDelivery(token);
   const inspect = useEnvironmentInspect(token, environment);
   const [catalog, setCatalog] = useState<CatalogMode | undefined>();
-  const publish = useManagementCall(token ?? "", "fleet", "publish", message);
-  const recall = useManagementCall(token ?? "", "fleet", "management", message);
+  const publish = useManagementCall(
+    ManagementLifecycleResult,
+    token ?? "",
+    "fleet",
+    "publish",
+    message,
+  );
+  const recall = useManagementCall(
+    ManagementLifecycleResult,
+    token ?? "",
+    "fleet",
+    "management",
+    message,
+  );
   const owner = useQuery({
     queryKey: ["product-owner", product, token],
     queryFn: () => fetchProductRouting(product, token ?? ""),
@@ -48,7 +64,7 @@ export const ProductPage = () => {
   const criticality = useQuery({
     queryKey: ["product-criticality", product, token],
     queryFn: () =>
-      request<EffectiveCriticality>(`v1/products/${encodeURIComponent(product)}/criticality`, {
+      request(EffectiveCriticality, `v1/products/${encodeURIComponent(product)}/criticality`, {
         token,
       }),
     enabled: token !== undefined,
@@ -57,7 +73,7 @@ export const ProductPage = () => {
   const releaseCatalog = useReleaseCatalog(token);
   const events = useQuery({
     queryKey: ["events", token],
-    queryFn: () => request<ChangeEventPage>("v1/events?limit=100", { token }),
+    queryFn: () => request(ChangeEventPage, "v1/events?limit=100", { token }),
     enabled: token !== undefined,
     retry: false,
   });

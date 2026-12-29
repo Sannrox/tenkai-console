@@ -15,6 +15,7 @@ import { Environments } from "./screens/environments";
 import { findingSearch, objectEnvironment } from "./screens/objects";
 import { ServerStatus } from "./screens/server-status";
 import { SearchEntry } from "./screens/shell";
+import { SETTINGS_UNREAD } from "./screens/sign-in";
 import { SignedIn } from "./screens/signed-in";
 import { Centered, Title } from "./ui/kit";
 
@@ -50,15 +51,20 @@ const useServer = () =>
     queryFn: async () => {
       const check = await checkServer();
       if (check.kind !== "ready") {
-        return { check, oidc: null };
+        return { check, oidc: null, oidcUnread: false };
       }
       // Over an SSH forward to Tenkai's socket the connection is the sign-in.
       const { session, signIn } = useSession.getState();
-      const [oidc] = await Promise.all([
-        fetchOidcSettings(),
+      // Settings that cannot be read leave the token and host sign-ins, and are
+      // reported: they are not the same as a server without OIDC (`null`).
+      const [settings] = await Promise.all([
+        fetchOidcSettings().then(
+          (oidc) => ({ oidc, oidcUnread: false }),
+          () => ({ oidc: null, oidcUnread: true }),
+        ),
         session ? null : signInWithHost(signIn).catch(() => false),
       ]);
-      return { check, oidc };
+      return { check, ...settings };
     },
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
@@ -87,7 +93,10 @@ const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
   component: function App() {
-    return <SignedIn settings={useServer().data?.oidc ?? null} />;
+    const server = useServer().data;
+    return (
+      <SignedIn settings={server?.oidc ?? null} settingsUnread={server?.oidcUnread ?? false} />
+    );
   },
 });
 
@@ -344,12 +353,14 @@ const callbackRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/auth/callback",
   component: function Callback() {
-    const settings = useServer().data?.oidc ?? null;
-    return settings ? (
-      <AuthCallback settings={settings} />
+    const server = useServer().data;
+    return server?.oidc ? (
+      <AuthCallback settings={server.oidc} />
     ) : (
       <Centered>
-        <Title subtitle="This server has no OIDC sign-in." />
+        <Title
+          subtitle={server?.oidcUnread ? SETTINGS_UNREAD : "This server has no OIDC sign-in."}
+        />
       </Centered>
     );
   },

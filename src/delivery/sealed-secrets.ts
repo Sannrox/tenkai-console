@@ -40,13 +40,14 @@ export const fetchSealedSecrets = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<SealedSecretsLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(
+    const value = await request(
+      SealedSecretList,
       `v1/environments/${encodeURIComponent(environment)}/sealed-secrets`,
       { token },
       fetcher,
     );
+    return { kind: "ok", value: value.secrets };
   } catch (error) {
     if (!(error instanceof ApiError)) {
       return { kind: "error", message: "Could not load" };
@@ -62,10 +63,6 @@ export const fetchSealedSecrets = async (
       message: /HTTP \d{3}|\/v1\//.test(error.message) ? "Could not load" : error.message,
     };
   }
-  const value = SealedSecretList(raw);
-  return value instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value: value.secrets };
 };
 
 export type SecretRow = {

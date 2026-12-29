@@ -128,16 +128,12 @@ export const fetchPolicyView = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<Load<PolicyView>> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(policyPath(product, channel), { token }, fetcher);
+    const value = await request(PolicyView, policyPath(product, channel), { token }, fetcher);
+    return { kind: "ok", value };
   } catch (error) {
     return failedLoad(error);
   }
-  const value = PolicyView(raw);
-  return value instanceof type.errors
-    ? { kind: "error", message: "Could not load" }
-    : { kind: "ok", value };
 };
 
 /** Pause or resume body; the operation must match the route. */

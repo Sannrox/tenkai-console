@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { request } from "../api/http";
-import type { AdvisoryFeedStatus, ReleasePage, RuntimeRunnerList } from "../api/tenkai.gen";
+import { ApiError, request } from "../api/http";
+import { AdvisoryFeedStatus, ReleasePage, RuntimeRunnerList } from "../api/tenkai.gen";
 import { collectReleasePages } from "./releases";
 import type { SearchCatalog } from "./search";
 import { useDelivery } from "./use-delivery";
@@ -14,33 +14,45 @@ export const useReleaseCatalog = (token: string | undefined) =>
         const query = cursor
           ? `v1/releases?limit=100&cursor=${encodeURIComponent(cursor)}`
           : "v1/releases?limit=100";
-        return request<ReleasePage>(query, { token });
+        return request(ReleasePage, query, { token });
       }),
     enabled: token !== undefined,
     retry: false,
   });
 
-/** The list catalogs Search and quick search already share with those screens. */
-export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
+/** No list to search: the read failed and nothing older is held. 404 and 405 mean the server has no such list. */
+const unread = (data: unknown, error: Error | null): boolean =>
+  data === undefined &&
+  error !== null &&
+  !(error instanceof ApiError && (error.status === 404 || error.status === 405));
+
+/**
+ * The list catalogs Search and quick search already share with those screens,
+ * and the names of those that could not be read, so results never look complete
+ * without them.
+ */
+export const useSearchCatalog = (
+  token: string | undefined,
+): { catalog: SearchCatalog; missing: Array<keyof SearchCatalog> } => {
   const delivery = useDelivery(token);
   const enabled = token !== undefined;
   const releases = useReleaseCatalog(token);
   const runners = useQuery({
     queryKey: ["runners", token],
-    queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),
+    queryFn: () => request(RuntimeRunnerList, "v1/runners", { token }),
     enabled,
     retry: false,
   });
   const feed = useQuery({
     queryKey: ["advisory-feed", token],
-    queryFn: () => request<AdvisoryFeedStatus>("v1/advisory-feed", { token }),
+    queryFn: () => request(AdvisoryFeedStatus, "v1/advisory-feed", { token }),
     enabled,
     retry: false,
   });
   const products = [
     ...new Set((delivery.channels?.items ?? []).map((item) => item.product)),
   ].toSorted();
-  return {
+  const catalog = {
     environments: delivery.fleet?.environments ?? delivery.list ?? [],
     products,
     releases: (releases.data?.items ?? []).map((item) => ({
@@ -54,4 +66,19 @@ export const useSearchCatalog = (token: string | undefined): SearchCatalog => {
       component: item.component,
     })),
   };
+  const failed: Record<keyof SearchCatalog, boolean> = {
+    // Either route serves the names, so only both settled without data is a gap.
+    environments:
+      !delivery.loading &&
+      (unread(delivery.fleet ?? delivery.list, delivery.fleetError) ||
+        unread(delivery.fleet ?? delivery.list, delivery.listError)),
+    products: unread(delivery.channels, delivery.channelsError),
+    releases: unread(releases.data, releases.error),
+    runners: unread(runners.data, runners.error),
+    findings: unread(feed.data, feed.error),
+  };
+  const missing = (Object.keys(failed) as Array<keyof SearchCatalog>).filter(
+    (name) => failed[name],
+  );
+  return { catalog, missing };
 };

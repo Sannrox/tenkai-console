@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api/http";
-import type { CertificateEntry, EnvironmentListEntry, RuntimeRunnerList } from "../api/tenkai.gen";
+import {
+  type CertificateEntry,
+  EnvironmentListEntryArray,
+  RuntimeRunnerList,
+} from "../api/tenkai.gen";
 import { useSession } from "../auth/session";
 import {
   describeCertificate,
@@ -23,13 +27,13 @@ export const Server = () => {
   // Same keys and requests as the Runners screen, so the cache is shared.
   const runners = useQuery({
     queryKey: ["runners", token],
-    queryFn: () => request<RuntimeRunnerList>("v1/runners", { token }),
+    queryFn: () => request(RuntimeRunnerList, "v1/runners", { token }),
     enabled: token !== undefined,
     retry: false,
   });
   const environments = useQuery({
     queryKey: ["environments", token],
-    queryFn: () => request<EnvironmentListEntry[]>("v1/environments", { token }),
+    queryFn: () => request(EnvironmentListEntryArray, "v1/environments", { token }),
     enabled: token !== undefined,
     retry: false,
   });

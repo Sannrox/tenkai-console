@@ -53,12 +53,13 @@ export const hubTransport = (posture: TrustPosture): HubTransport => {
   const listener = entries(posture, "listener");
   return {
     tls: listener.length > 0 ? "native" : "proxy or local",
-    // A server before Sannrox/tenkai#809 omits the field despite the contract type.
-    mtls: !("runtime_client_cert_required" in posture)
-      ? "unknown"
-      : posture.runtime_client_cert_required
-        ? "required"
-        : "optional",
+    // A server before Sannrox/tenkai#809 omits the field.
+    mtls:
+      posture.runtime_client_cert_required === undefined
+        ? "unknown"
+        : posture.runtime_client_cert_required
+          ? "required"
+          : "optional",
     listener,
     clientCa: entries(posture, "tls_client_ca"),
     runnerCa: entries(posture, "runner_ca"),

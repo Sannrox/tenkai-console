@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
+import { type EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
 import { cancelNotice, cancelOutcome, cancelState } from "../delivery/apply-cancel";
 import { useManagementCall } from "../management/use-management";
 import { cancelApplyBody } from "../plan/requests";
@@ -18,7 +18,13 @@ export const ApplyCancel = ({
   token: string;
 }) => {
   const environment = report.name;
-  const call = useManagementCall(token, `environment:${environment}`, "management", message);
+  const call = useManagementCall(
+    ManagementLifecycleResult,
+    token,
+    `environment:${environment}`,
+    "management",
+    message,
+  );
   const [reason, setReason] = useState("");
   const [sent, setSent] = useState<number>();
   const outcome = call.isSuccess ? cancelOutcome(call.data) : undefined;

@@ -37,7 +37,16 @@ beforeEach(() => {
     vi.fn<typeof fetch>(async (input) => {
       const path = new URL(input instanceof Request ? input.url : String(input)).pathname;
       if (path === "/healthz") {
-        return new Response(JSON.stringify({ status: "ok", first_administrator: "missing" }));
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            version: "0.4.0",
+            profile: "local",
+            capabilities: [],
+            contracts: ["tenkai.http.v1"],
+            first_administrator: "missing",
+          }),
+        );
       }
       return new Response(JSON.stringify({ error: "insufficient delivery capability" }), {
         status: 403,

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { EnvironmentInspectReport } from "../api/tenkai.gen";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import { isRefused, useSession } from "../auth/session";
 import { holdBySelector } from "../management/selectors";
 import { expectedGeneration } from "../plan/requests";
@@ -24,7 +24,7 @@ const SelectorHold = ({ report, token }: { report: EnvironmentInspectReport; tok
   const allowed = useSession(
     (state) => !isRefused(state.refused, `environment:${report.name}`, "management"),
   );
-  const grants = useAuthSession(token).data?.capabilities;
+  const me = useAuthSession(token);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -48,11 +48,7 @@ const SelectorHold = ({ report, token }: { report: EnvironmentInspectReport; tok
         ),
       ),
   });
-  if (
-    !allowed ||
-    (grants !== undefined && !grants.includes("management")) ||
-    (report.delivery_hold && !hold.data)
-  ) {
+  if (!allowed || !mayManage(me.data) || (report.delivery_hold && !hold.data)) {
     return null;
   }
   const held = Boolean(report.delivery_hold);

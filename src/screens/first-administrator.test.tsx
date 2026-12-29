@@ -33,7 +33,14 @@ const serve = (onPost: () => { status: number; body: unknown }) => {
       calls.push(call);
       if (call.path === "healthz") {
         return new Response(
-          JSON.stringify({ status: "ok", first_administrator: firstAdministrator }),
+          JSON.stringify({
+            status: "ok",
+            version: "0.4.0",
+            profile: "local",
+            capabilities: [],
+            contracts: ["tenkai.http.v1"],
+            first_administrator: firstAdministrator,
+          }),
         );
       }
       if (call.method === "POST") {

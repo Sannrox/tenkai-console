@@ -8,6 +8,7 @@ import {
   expectDesignRules,
   gotoRelease,
   serveConsole,
+  environmentEntry,
 } from "./mock-backend";
 
 const env = (name: string) => ({
@@ -74,7 +75,7 @@ const server =
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok(FLEET.environments.map(({ id, name, description }) => ({ id, name, description })));
+      return ok(FLEET.environments.map(({ name }) => environmentEntry(name)));
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

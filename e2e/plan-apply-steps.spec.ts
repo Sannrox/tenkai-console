@@ -5,6 +5,7 @@ import {
   type MockBackend,
   type Reply,
   type Routes,
+  environmentEntry,
   expectDesignRules,
   openActions,
   openEnvironment,
@@ -106,7 +107,14 @@ const APPROVALS = {
   required: 1,
   groups: ["ops"],
   exclude_requester: false,
-  collected: [{ key_id: "ops-1", signer_identity: "alice", groups: ["ops"] }],
+  collected: [
+    {
+      key_id: "ops-1",
+      signer_identity: "alice",
+      groups: ["ops"],
+      expires_at: Date.UTC(2099, 0, 1),
+    },
+  ],
   missing: 0,
 };
 
@@ -172,7 +180,7 @@ const server = (apply: Reply): Routes => {
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });

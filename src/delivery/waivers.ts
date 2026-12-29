@@ -140,9 +140,12 @@ export const fetchWaivers = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<WaiverListLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(waiverListPath(includeExpired), { token }, fetcher);
+    const list = await request(WaiverList, waiverListPath(includeExpired), { token }, fetcher);
+    return {
+      kind: "ok",
+      waivers: list.waivers.toSorted((a, b) => a.expires_at - b.expires_at),
+    };
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 403) {
@@ -154,13 +157,6 @@ export const fetchWaivers = async (
     }
     return { kind: "error" };
   }
-  const list = WaiverList(raw);
-  return list instanceof type.errors
-    ? { kind: "error" }
-    : {
-        kind: "ok",
-        waivers: list.waivers.toSorted((a, b) => a.expires_at - b.expires_at),
-      };
 };
 
 /** Environments where a finding is still within grace, as the server reports them. */

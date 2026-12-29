@@ -1,7 +1,8 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { type } from "arktype";
 import { useState } from "react";
 import { ApiError, request } from "../api/http";
-import type { CompatibilityReport } from "../api/tenkai.gen";
+import { type CompatibilityReport, CompatibilityReportOrNull } from "../api/tenkai.gen";
 import { isRefused, useSession } from "../auth/session";
 import { isReleaseSpec } from "../management/catalog";
 import {
@@ -24,6 +25,8 @@ const STANDING: Record<Standing, { text: string; tone: string }> = {
   blocked: { text: "blocked", tone: "text-danger" },
   "no-profile": { text: "no profile", tone: "text-muted" },
 };
+/** The evidence route answers `null`. */
+const EvidenceRecorded = type("null");
 const TONE = { ok: "text-ok", bad: "text-danger" } as const;
 
 const loadError = (error: unknown): string =>
@@ -56,7 +59,8 @@ export const Compatibility = ({
     queries: environments.map((environment) => ({
       queryKey: ["compatibility", environment, spec, token],
       queryFn: () =>
-        request<CompatibilityReport | null>(
+        request(
+          CompatibilityReportOrNull,
           `v1/environments/${encodeURIComponent(environment)}/compatibility/${encodeURIComponent(spec)}`,
           { token },
         ),
@@ -69,7 +73,13 @@ export const Compatibility = ({
   const shownReport =
     shownQuery && !shownQuery.error && shownQuery.data != null ? shownQuery.data : undefined;
   const scope = `environment:${shown ?? ""}` as const;
-  const record = useManagementCall<null>(token, scope, "management", () => "Evidence recorded.");
+  const record = useManagementCall(
+    EvidenceRecorded,
+    token,
+    scope,
+    "management",
+    () => "Evidence recorded.",
+  );
   const canRecord = shown !== undefined && !isRefused(refused, scope, "management");
   // The last submission's result, only while its environment is the one shown.
   const outcome = record.variables?.scope === scope ? record.outcome : undefined;

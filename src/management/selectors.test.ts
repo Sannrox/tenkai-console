@@ -67,7 +67,9 @@ describe("holdBySelector", () => {
     const fetcher = vi.fn<typeof fetch>(async (input, init) => {
       if (init?.method === "POST") {
         bodies.push(JSON.parse(init.body as string));
-        return new Response(JSON.stringify({ message: "held" }), { status: 200 });
+        return new Response(JSON.stringify({ version: 1, operation: "hold", message: "held" }), {
+          status: 200,
+        });
       }
       expect((input as URL).href).toMatch(/\/v1\/environments\/prod$/);
       return new Response(JSON.stringify({ lease: { held: true, generation: 9, status: "held" } }));

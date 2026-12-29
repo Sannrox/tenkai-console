@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import type { ManagementLifecycleResult } from "../api/tenkai.gen";
+import { ManagementLifecycleResult } from "../api/tenkai.gen";
 import { useAuthSession } from "../auth/identity";
 import { ageMs } from "../delivery/exposure";
 import {
@@ -58,7 +58,7 @@ export const PolicyDetail = ({
     queryFn: () => fetchPolicyView(product, channel, token),
     retry: false,
   });
-  const call = useManagementCall(token, "fleet", "management", message);
+  const call = useManagementCall(ManagementLifecycleResult, token, "fleet", "management", message);
   const me = useAuthSession(token);
   const permitted = call.allowed && me.data?.capabilities.includes("management") === true;
   const [verb, setVerb] = useState<"pause" | "resume">("pause");
@@ -129,7 +129,7 @@ const RecallRuleEdit = ({
   view: PolicyView;
   reload: () => void;
 }) => {
-  const call = useManagementCall(token, "fleet", "management", message);
+  const call = useManagementCall(ManagementLifecycleResult, token, "fleet", "management", message);
   const outcome = call.isSuccess
     ? recallRuleOutcome(undefined)
     : call.error

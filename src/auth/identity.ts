@@ -18,25 +18,26 @@ const AuthSession = type({
 /** Who the server authenticated: capabilities always, user and OS groups for host identity. */
 export type AuthSession = typeof AuthSession.infer;
 
+/** Refused, or a server that predates the route. */
+const NO_VIEW = new Set([401, 403, 404, 405]);
+
 /**
  * The server's view of a credential; an empty token asks about the connection
- * itself. `null` when the server refuses it or predates the route.
+ * itself. `null` only when the server refuses it or predates the route; an
+ * answer that cannot be read throws.
  */
 export const fetchAuthSession = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<AuthSession | null> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>("v1/auth/me", { token }, fetcher);
+    return await request(AuthSession, "v1/auth/me", { token }, fetcher);
   } catch (error) {
-    if (error instanceof ApiError) {
+    if (error instanceof ApiError && NO_VIEW.has(error.status)) {
       return null;
     }
     throw error;
   }
-  const session = AuthSession(raw);
-  return session instanceof type.errors ? null : session;
 };
 
 /**
@@ -76,6 +77,16 @@ export const useAuthSession = (token: string | undefined) =>
     staleTime: 60_000,
     retry: false,
   });
+
+/**
+ * Whether to offer a management action, given `useAuthSession` data. Without
+ * a view (`null`) the server's own refusal decides. Until a first view loads,
+ * nothing is offered. A failed refresh keeps the last known view and what it
+ * offers: the server authorizes each action, and Access marks the grants as
+ * last known.
+ */
+export const mayManage = (me: AuthSession | null | undefined): boolean =>
+  me === null || me?.capabilities.includes("management") === true;
 
 /** Which sign-in carries this session, in the words the account menu and Access use. */
 export const signInMethod = (session: Session, settings: OidcClientDiscovery | null): string =>

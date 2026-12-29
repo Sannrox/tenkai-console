@@ -4,6 +4,7 @@ import type { FleetStatusReport } from "../src/api/tenkai.gen";
 import {
   type MockBackend,
   type Reply,
+  environmentEntry,
   expectDesignRules,
   gotoRelease,
   openEnvironment as openEnvObject,
@@ -71,7 +72,7 @@ const serve = ({
       return ok(FLEET);
     }
     if (path === "/v1/environments") {
-      return ok([{ id: "env:prod", name: "prod", description: "fixture" }]);
+      return ok([environmentEntry("prod")]);
     }
     if (path === "/v1/channels") {
       return ok({ items: [] });
@@ -353,6 +354,40 @@ test.describe("release labels", () => {
     await expect(page.getByLabel("Release label key")).toHaveCount(0);
     await capture(page, "release-read-only");
     await expectDesignRules(page);
+  });
+
+  test("grants that could not be read offer no editor", async ({ page }) => {
+    app = await serve({ release: ok({ tier: "gold" }) });
+    let reads = 0;
+    // The first read signs the host account in; the session's own read breaks.
+    await page.route("**/v1/auth/me", (route) =>
+      (reads += 1) === 1 ? route.continue() : route.fulfill({ json: {} }),
+    );
+    await openRelease(page, app);
+    await expect(releaseLabels(page)).toHaveText("tier=gold");
+    await expect.poll(() => reads).toBeGreaterThan(1);
+    await expect(page.getByLabel("Release label key")).toHaveCount(0);
+  });
+
+  test("a failed refresh of the grants keeps the editor and its draft", async ({ page }) => {
+    app = await serve({ release: ok({ tier: "gold" }) });
+    await page.clock.install();
+    await openRelease(page, app);
+    const reason = page.getByLabel("Release label reason");
+    await reason.fill("ring");
+    let failed = 0;
+    await page.route("**/v1/auth/me", (route) => {
+      failed += 1;
+      return route.fulfill({ json: {} });
+    });
+    // Coming back to the tab rereads grants older than a minute.
+    await page.clock.fastForward(61_000);
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
+    );
+    await expect.poll(() => failed).toBe(1);
+    await page.clock.runFor(1_000);
+    await expect(reason).toHaveValue("ring");
   });
 
   test("a lost response reads as unknown and is not retried", async ({ page }) => {

@@ -150,7 +150,12 @@ forward command next to the token form.
 
 `api/tenkai-http-v1.schema.json` is Tenkai's published HTTP contract, vendored
 from a signed Tenkai release. `api/tenkai.pin` records the ref and the schema's
-SHA-256 (`<ref> <sha256>`). `src/api/tenkai.gen.ts` is generated from it.
+SHA-256 (`<ref> <sha256>`). `src/api/tenkai.gen.ts` is generated from it: the
+types, and a decoder of the same name for each type a response carries.
+`request` takes a decoder, so a body that does not match reads as an unexpected
+response, never as data. Undeclared fields pass; a value outside a declared
+enum does not. When a sync makes an existing response field required, add it to
+`LATE_REQUIRED` in `scripts/api.mjs` so servers from before it stay readable.
 
 Console screens for a Tenkai feature land before the Tenkai release that ships
 it, so the ref may also be a full commit on Tenkai `main`. A commit has no

@@ -54,9 +54,14 @@ export const fetchExplain = async (
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<ExplainLoad> => {
-  let raw: unknown;
   try {
-    raw = await request<unknown>(explainPath(environment, instance), { token }, fetcher);
+    const value = await request(
+      parseExplain,
+      explainPath(environment, instance),
+      { token },
+      fetcher,
+    );
+    return { kind: "ok", value };
   } catch (error) {
     if (!(error instanceof ApiError)) {
       return { kind: "error", message: "Could not load" };
@@ -72,8 +77,6 @@ export const fetchExplain = async (
       message: /HTTP \d{3}|\/v1\//.test(error.message) ? "Could not load" : error.message,
     };
   }
-  const value = parseExplain(raw);
-  return value ? { kind: "ok", value } : { kind: "error", message: "Could not load" };
 };
 
 /** `upgrade 1.0.0 -> 1.1.0`, `install 1.1.0`, or `current 1.1.0`. */
