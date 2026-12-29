@@ -205,7 +205,7 @@ export const PlanPage = ({ environment, token }: { environment: string; token: s
             { label: "Environment", value: <EnvironmentLink environment={environment} /> },
             {
               label: "Lease",
-              value: data.lease.held ? `held, generation ${generation}` : "free, generation 0",
+              value: `${data.lease.held ? "held" : "free"}, generation ${generation}`,
             },
             { label: "Plan", value: plan?.id ?? "none" },
           ]}

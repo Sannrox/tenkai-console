@@ -86,6 +86,47 @@ const ROLLBACK_INSPECT = {
   },
 };
 
+/** A lease that was held and released keeps its generation. */
+const RELEASED_INSPECT = {
+  ...INSPECT,
+  lease: { held: false, generation: 40, status: "released" },
+};
+
+/**
+ * Answers holds on prod as tenkai-server does: any generation but `current`
+ * is refused as stale. Returns the bodies sent.
+ */
+const fenceHolds = async (page: Page, current: number) => {
+  const holds: { expected_generation: number }[] = [];
+  await page.route("**/v1/environments/prod/hold", async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.fallback();
+      return;
+    }
+    const body = route.request().postDataJSON();
+    holds.push(body);
+    await route.fulfill(
+      body.expected_generation === current
+        ? { json: { version: 1, operation: "hold", message: "held prod" } }
+        : {
+            status: 409,
+            json: {
+              error: `stale fencing generation ${body.expected_generation} cannot complete; expected ${current}`,
+            },
+          },
+    );
+  });
+  return holds;
+};
+
+const holdDelivery = async (page: Page) => {
+  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("menuitem", { name: "Hold delivery" }).click();
+  await page.getByLabel("Hold reason").fill("freeze");
+  await page.getByRole("button", { name: "Hold", exact: true }).click();
+  await page.getByRole("button", { name: "Hold prod" }).click();
+};
+
 const server =
   (inspect: unknown = INSPECT): Routes =>
   (path, request) => {
@@ -221,6 +262,39 @@ test.describe("environment object page", () => {
     expect(
       app.sent.filter((call) => call.method === "POST" && call.path.endsWith("/hold")),
     ).toHaveLength(1);
+    await expectDesignRules(page);
+  });
+
+  test("hold on a free lease sends the generation it keeps", async ({ page }) => {
+    app = await serveConsole(server(RELEASED_INSPECT));
+    const holds = await fenceHolds(page, 40);
+    await page.goto(app.url);
+    await openEnvironment(page);
+    await holdDelivery(page);
+    await expect(page.getByText("held prod")).toBeVisible();
+    expect(holds).toStrictEqual([
+      {
+        version: 1,
+        operation: "hold",
+        environment: "prod",
+        expected_generation: 40,
+        reason: "freeze",
+      },
+    ]);
+    await expectDesignRules(page);
+  });
+
+  test("a stale generation shows the refusal and is not resent", async ({ page }) => {
+    app = await serveConsole(server(RELEASED_INSPECT));
+    const holds = await fenceHolds(page, 41);
+    await page.goto(app.url);
+    await openEnvironment(page);
+    await holdDelivery(page);
+    await expect(
+      page.getByText("stale fencing generation 40 cannot complete; expected 41"),
+    ).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(holds).toHaveLength(1);
     await expectDesignRules(page);
   });
 

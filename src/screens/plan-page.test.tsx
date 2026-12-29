@@ -317,6 +317,42 @@ describe("PlanPage artifact availability", () => {
     expect(status?.textContent).toContain("sha256:dead");
     expect(status?.textContent).toContain("mirror.internal");
   });
+
+  it("shows and plans with the generation a free lease keeps", async () => {
+    const planned: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async (input, init) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        if (init?.method === "POST") {
+          planned.push(JSON.parse(init.body as string));
+          return new Response(
+            JSON.stringify({ version: 1, operation: "plan", message: "planned prod" }),
+          );
+        }
+        return new Response(
+          JSON.stringify(
+            url.includes("/approvals")
+              ? APPROVALS
+              : url.endsWith("/approval-policy")
+                ? { configured: true, mode: "human" }
+                : { ...REPORT, lease: { held: false, generation: 40, status: "released" } },
+          ),
+        );
+      }),
+    );
+    await render();
+    expect(container.textContent).toContain("free, generation 40");
+    const click = (match: (button: HTMLButtonElement) => boolean) =>
+      act(async () => {
+        [...container.querySelectorAll("button")].find(match)?.click();
+      });
+    await click((button) => button.getAttribute("aria-label") === "Actions");
+    await click((button) => button.textContent === "Plan again");
+    expect(planned).toStrictEqual([
+      { version: 1, operation: "plan", environment: "prod", expected_generation: 40 },
+    ]);
+  });
 });
 
 describe("PlanPage overlay schema", () => {
