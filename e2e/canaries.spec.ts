@@ -7,6 +7,7 @@ import type {
   CanaryDesignationRequest,
   FleetStatusReport,
 } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -146,13 +147,14 @@ const start = async (
         }))
       : [];
     scenario.list = ok(scenario.designations);
-    await route.fulfill({
-      json: {
+    await fulfill(
+      route,
+      ok({
         designated: body.designated,
         environments: matched,
         selector: body.designated ? { selector: "tier=edge", environments: matched } : undefined,
-      },
-    });
+      }),
+    );
   });
   return [app, scenario];
 };
@@ -272,7 +274,7 @@ test.describe("canary designations", () => {
       if (route.request().method() === "POST") {
         attempts += 1;
         scenario.writes.push(route.request().postDataJSON() as CanaryDesignationRequest);
-        await route.abort("connectionreset");
+        await dropConnection(route);
         return;
       }
       await route.fallback();

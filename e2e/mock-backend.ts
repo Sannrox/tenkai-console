@@ -3,9 +3,13 @@ import { type IncomingMessage, type Server, createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { type Page, type Route, expect } from "@playwright/test";
 import type { EnvironmentListEntry } from "../src/api/tenkai.gen";
+import { checkExchange, dropConnection, fulfill } from "./contract";
 
-/** One mocked API answer; `undefined` from a route handler means "not mocked". */
-export type Reply = { status: number; body: unknown };
+/**
+ * One mocked API answer; `undefined` from a route handler means "not mocked".
+ * A 2xx body must match the pinned contract unless `malformed` says why not.
+ */
+export type Reply = { status: number; body: unknown; malformed?: string };
 export type Routes = (path: string, request: IncomingMessage) => Reply | undefined;
 
 /** What the console sent, for asserting the requests a scenario made. */
@@ -31,7 +35,13 @@ const CONSOLE_CSP =
 
 export const HEALTHZ: Reply = {
   status: 200,
-  body: { status: "ok", profile: "fixture", capabilities: [], contracts: ["tenkai.http.v1"] },
+  body: {
+    status: "ok",
+    version: "0.0.0",
+    profile: "fixture",
+    capabilities: [],
+    contracts: ["tenkai.http.v1"],
+  },
 };
 
 /** One `v1/environments` row, complete by the contract: the console decodes it. */
@@ -47,7 +57,8 @@ export const environmentEntry = (name: string): EnvironmentListEntry => ({
 /**
  * Serves a built console at /ui/ and a mocked API at /, as tenkai-server does,
  * on an ephemeral loopback port. `/healthz` and unmocked `/v1/` routes default
- * to a compatible server and 404.
+ * to a compatible server and 404. An exchange outside the pinned contract
+ * fails the test.
  */
 export const serveConsole = (routes: Routes, dist = "dist") =>
   new Promise<MockBackend>((resolve) => {
@@ -55,9 +66,18 @@ export const serveConsole = (routes: Routes, dist = "dist") =>
     const server: Server = createServer((request, response) => {
       const url = new URL(request.url ?? "/", "http://local");
       const path = url.pathname;
-      const json = ({ status, body }: Reply) => {
+      const json = ({ status, body, malformed }: Reply) => {
+        const text = JSON.stringify(body);
         response.writeHead(status, { "content-type": "application/json" });
-        response.end(JSON.stringify(body));
+        response.end(text);
+        // The contract covers JSON over HTTP, not the debug session's WebSocket.
+        if (request.headers.upgrade !== "websocket") {
+          checkExchange({
+            method: request.method ?? "GET",
+            path,
+            reply: { status, text, malformed },
+          });
+        }
       };
       if (path === "/healthz" || path.startsWith("/v1/")) {
         sent.push({
@@ -114,13 +134,27 @@ export const serveConsole = (routes: Routes, dist = "dist") =>
  */
 export const unreadable = (missingField: unknown, wrongType: unknown) =>
   [
-    ["a missing field", (route: Route) => route.fulfill({ json: missingField })],
-    ["a wrong type", (route: Route) => route.fulfill({ json: wrongType })],
+    [
+      "a missing field",
+      (route: Route) =>
+        fulfill(route, { status: 200, body: missingField, malformed: "a field is missing" }),
+    ],
+    [
+      "a wrong type",
+      (route: Route) =>
+        fulfill(route, { status: 200, body: wrongType, malformed: "a field has the wrong type" }),
+    ],
     [
       "a body that is not JSON",
-      (route: Route) => route.fulfill({ contentType: "text/html", body: "<html></html>" }),
+      (route: Route) =>
+        fulfill(route, {
+          status: 200,
+          contentType: "text/html",
+          body: "<html></html>",
+          malformed: "not JSON",
+        }),
     ],
-    ["a dropped connection", (route: Route) => route.abort("connectionreset")],
+    ["a dropped connection", dropConnection],
   ] as const;
 
 // Visible text must not leak internals: decision or issue numbers, raw

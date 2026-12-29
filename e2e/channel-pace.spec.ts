@@ -1,6 +1,7 @@
 // Channel upgrade pace on Releases against a mocked API. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { ChannelPage, FleetStatusReport, PaceInstanceProgress } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -289,7 +290,7 @@ test.describe("channel upgrade pace", () => {
         return route.fallback();
       }
       attempts += 1;
-      return route.abort("connectionreset");
+      return dropConnection(route);
     });
     await openPace(page, app);
     await section(page).getByRole("textbox", { name: "Pace" }).fill("2h");
@@ -621,7 +622,7 @@ test.describe("channel upgrade pacing progress", () => {
     let attempts = 0;
     await page.route("**/admit", async (route) => {
       attempts += 1;
-      return route.abort("connectionreset");
+      return dropConnection(route);
     });
     await openProgress(page, app);
     await admitTo(page, "stage/api", "canary host");

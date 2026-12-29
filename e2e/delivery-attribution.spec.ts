@@ -153,7 +153,7 @@ const serve = (fixture: Fixture) => {
       return ok({ items: [] });
     }
     if (path === "/v1/environments/prod/webhooks/deliveries") {
-      return fixture.deliveries ?? ok([]);
+      return fixture.deliveries ?? ok({ items: [] });
     }
     if (path === "/v1/products/api/owner") {
       return ok(fixture.productOwner ?? null);
@@ -211,11 +211,13 @@ test.describe("attributed delivery failures", () => {
     page,
   }) => {
     app = await serve({
-      deliveries: ok([
-        failed("d1", SHARED, [API, PROD]),
-        failed("d2", ENV_ONLY, [PROD]),
-        failed("d3", "https://hooks.example.test/old"),
-      ]),
+      deliveries: ok({
+        items: [
+          failed("d1", SHARED, [API, PROD]),
+          failed("d2", ENV_ONLY, [PROD]),
+          failed("d3", "https://hooks.example.test/old"),
+        ],
+      }),
     });
     await openEnvironment(page, app);
     const rows = failures(page).getByRole("row");
@@ -232,7 +234,9 @@ test.describe("attributed delivery failures", () => {
   test("an older server without sources keeps today's view and claims nothing", async ({
     page,
   }) => {
-    app = await serve({ deliveries: ok([failed("d1", SHARED), failed("d2", ENV_ONLY)]) });
+    app = await serve({
+      deliveries: ok({ items: [failed("d1", SHARED), failed("d2", ENV_ONLY)] }),
+    });
     await openEnvironment(page, app);
     await expect(owner(page).getByRole("table", { name: "Webhook deliveries" })).toBeVisible();
     await expect(failures(page)).toHaveCount(0);
@@ -243,7 +247,9 @@ test.describe("attributed delivery failures", () => {
   test("product owner unreachable, with product failures by source and owner", async ({ page }) => {
     app = await serve({
       productOwner: PRODUCT_UNREACHABLE,
-      productDeliveries: ok([failed("d1", SHARED, [PROD, API]), failed("d4", PRODUCT_ONLY, [API])]),
+      productDeliveries: ok({
+        items: [failed("d1", SHARED, [PROD, API]), failed("d4", PRODUCT_ONLY, [API])],
+      }),
     });
     await openReleases(page, app);
     const reach = page.getByLabel("api reachability");
@@ -336,7 +342,7 @@ test.describe("on a phone", () => {
   });
 
   test("delivery failures stay inside the owner section", async ({ page }) => {
-    app = await serve({ deliveries: ok([failed("d1", SHARED, [API, PROD])]) });
+    app = await serve({ deliveries: ok({ items: [failed("d1", SHARED, [API, PROD])] }) });
     await openEnvironment(page, app);
     await failures(page).scrollIntoViewIfNeeded();
     await capture(page, "failures-phone");

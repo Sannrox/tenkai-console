@@ -228,6 +228,17 @@
   },  "ignorePatterns": ["dist/", "release/", "node_modules/", "pnpm-lock.yaml"],
   "overrides": [
     {
+      // Every mocked reply is checked against the pinned contract (e2e/contract.ts).
+      "files": ["e2e/**/*.ts", "perf/**/*.ts"],
+      "rules": {
+        "eslint/no-restricted-properties": [
+          "error",
+          { "property": "fulfill", "message": "Use fulfill() from e2e/contract.ts." },
+          { "property": "abort", "message": "Use dropConnection() from e2e/contract.ts." }
+        ]
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         // Vitest hoists mock setup above static imports, so this ordering is intentional in tests.

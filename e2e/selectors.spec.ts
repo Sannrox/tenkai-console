@@ -7,6 +7,7 @@ import type {
   EnvironmentInspectReport,
   FleetStatusReport,
 } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -142,7 +143,7 @@ const start = async (page: Page, matches: Matches): Promise<[MockBackend, Scenar
     if (route.request().method() === "POST") {
       scenario.holds.push(route.request().postDataJSON());
       scenario.held.add(name);
-      await route.fulfill({ json: { version: 1, operation: "hold", message: `held ${name}` } });
+      await fulfill(route, ok({ version: 1, operation: "hold", message: `held ${name}` }));
       return;
     }
     const view: DeliveryHoldView = scenario.held.has(name)
@@ -159,7 +160,7 @@ const start = async (page: Page, matches: Matches): Promise<[MockBackend, Scenar
           ],
         }
       : { audit: [] };
-    await route.fulfill({ json: view });
+    await fulfill(route, ok(view));
   });
   return [app, scenario];
 };
@@ -294,7 +295,7 @@ test.describe("selectors", () => {
     await page.route(/\/v1\/environments\/prod\/hold$/, async (route) => {
       if (route.request().method() === "POST") {
         scenario.holds.push(route.request().postDataJSON());
-        await route.abort("connectionreset");
+        await dropConnection(route);
         return;
       }
       await route.fallback();

@@ -217,6 +217,8 @@ Rows beyond `## Testing Guidelines`:
 - Browser tests: `pnpm build && pnpm e2e` runs `e2e/` in Playwright.
   `e2e/mock-backend.ts` serves `dist/` and a mocked API on port 0 and holds
   the shared design-rule assertions; `perf/` uses the same mock backend.
+  `e2e/contract.ts` fails a run whose mocked requests or 2xx replies leave the
+  pinned contract. A deliberately wrong reply carries a `malformed` reason.
 - Live target: a running `tenkai-server`, read-only. No create, save, publish,
   approve, or delete without explicit authorization for that write. Never
   record its address in the repository.

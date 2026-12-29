@@ -8,6 +8,7 @@ import type {
   WebhookDelivery,
   WebhookEndpoint,
 } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -181,7 +182,7 @@ const serve = (fixture: Fixture) =>
       return ok({ items: [], ...(fixture.owner ? { owner: fixture.owner } : {}) });
     }
     if (path === "/v1/environments/prod/webhooks/deliveries") {
-      return fixture.deliveries ?? ok([]);
+      return fixture.deliveries ?? ok({ items: [] });
     }
     if (path === "/v1/environments/prod/owner" && method !== "GET") {
       return fixture.write ?? ok({ version: 1, operation: "configure", message: "set prod owner" });
@@ -265,7 +266,11 @@ test.describe("owners and notification routing", () => {
   test("a retrying delivery shows attempts, next attempt and last error by URL", async ({
     page,
   }) => {
-    app = await serve({ owner: OWNER, webhooks: [HOOK], deliveries: ok([UNCONFIGURED, RETRYING]) });
+    app = await serve({
+      owner: OWNER,
+      webhooks: [HOOK],
+      deliveries: ok({ items: [UNCONFIGURED, RETRYING] }),
+    });
     await open(page, app);
     const rows = owner(page).getByRole("table", { name: "Webhook deliveries" }).getByRole("row");
     await expect(rows.nth(1)).toContainText("unconfigured");
@@ -292,7 +297,11 @@ test.describe("owners and notification routing", () => {
   });
 
   test("owner unreachable is flagged with failures and last success", async ({ page }) => {
-    app = await serve({ owner: UNREACHABLE, webhooks: [HOOK], deliveries: ok([RETRYING]) });
+    app = await serve({
+      owner: UNREACHABLE,
+      webhooks: [HOOK],
+      deliveries: ok({ items: [RETRYING] }),
+    });
     await open(page, app);
     await expect(owner(page).getByLabel("Owner reachability")).toHaveText("unreachable");
     await expect(owner(page).getByLabel("Owner reachability")).toHaveClass(/text-danger/);
@@ -305,7 +314,7 @@ test.describe("owners and notification routing", () => {
   });
 
   test("owner unconfigured reads unconfigured with no endpoint rows", async ({ page }) => {
-    app = await serve({ owner: UNCONFIGURED_OWNER, deliveries: ok([UNCONFIGURED]) });
+    app = await serve({ owner: UNCONFIGURED_OWNER, deliveries: ok({ items: [UNCONFIGURED] }) });
     await open(page, app);
     await expect(owner(page).getByLabel("Owner reachability")).toHaveText("unconfigured");
     await expect(owner(page).getByRole("table", { name: "Endpoint reachability" })).toHaveCount(0);
@@ -314,7 +323,7 @@ test.describe("owners and notification routing", () => {
   });
 
   test("a server without verdicts shows none and the console infers none", async ({ page }) => {
-    app = await serve({ owner: OWNER, webhooks: [HOOK], deliveries: ok([RETRYING]) });
+    app = await serve({ owner: OWNER, webhooks: [HOOK], deliveries: ok({ items: [RETRYING] }) });
     await open(page, app);
     await expect(owner(page).getByLabel("Owner reachability")).toHaveCount(0);
     await expect(owner(page).getByRole("table", { name: "Endpoint reachability" })).toHaveCount(0);
@@ -366,7 +375,7 @@ test.describe("owners and notification routing", () => {
     let attempts = 0;
     await page.route("**/v1/environments/prod/owner", async (route) => {
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await open(page, app);
     await owner(page).getByRole("button", { name: "Edit" }).click();
@@ -480,7 +489,7 @@ test.describe("remove one product endpoint", () => {
     let attempts = 0;
     await page.route("**/v1/products/api/webhooks?url=*", async (route) => {
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await openReleases(page, app);
     await pick(page);
@@ -499,7 +508,11 @@ test.describe("owners on a phone", () => {
   });
 
   test("the owner section stays inside the viewport", async ({ page }) => {
-    app = await serve({ owner: UNREACHABLE, webhooks: [HOOK], deliveries: ok([RETRYING]) });
+    app = await serve({
+      owner: UNREACHABLE,
+      webhooks: [HOOK],
+      deliveries: ok({ items: [RETRYING] }),
+    });
     await open(page, app);
     await owner(page).scrollIntoViewIfNeeded();
     await capture(page, "owner-phone");
