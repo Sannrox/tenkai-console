@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { FleetStatusReport } from "../src/api/tenkai.gen";
+import { fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -363,7 +364,9 @@ test.describe("home attention and search at desktop width", () => {
     });
     // The token check only needs a status, so sign in before the reads fail.
     let fleet = 200;
-    await page.route("**/v1/fleet/status", (route) => route.fulfill({ status: fleet, json: {} }));
+    await page.route("**/v1/fleet/status", (route) =>
+      fulfill(route, { status: fleet, body: {}, malformed: "an empty fleet, enough to sign in" }),
+    );
     await signIn(page, app.url);
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Search" });

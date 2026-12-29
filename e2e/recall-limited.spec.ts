@@ -10,6 +10,7 @@ import type {
   RecallView,
   RecallWidenRequest,
 } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -145,6 +146,7 @@ const server =
     if (path === "/healthz") {
       return ok({
         status: "ok",
+        version: "0.0.0",
         profile: "fixture",
         capabilities: ["channel_promotion_policy:v1"],
         contracts: ["tenkai.http.v1"],
@@ -252,9 +254,7 @@ test.describe("limited recall removal", () => {
     await page.route("**/v1/releases/*/recall/widen", async (route) => {
       if (route.request().method() === "POST") {
         body = route.request().postDataJSON() as RecallWidenRequest;
-        await route.fulfill({
-          json: { version: 1, operation: "recall_widen", message: "widened" },
-        });
+        await fulfill(route, ok({ version: 1, operation: "recall_widen", message: "widened" }));
         return;
       }
       await route.fallback();
@@ -283,7 +283,7 @@ test.describe("limited recall removal", () => {
     await page.route("**/v1/releases/*/recall/widen", async (route) => {
       if (route.request().method() === "POST") {
         attempts += 1;
-        await route.abort("connectionreset");
+        await dropConnection(route);
         return;
       }
       await route.fallback();
@@ -308,7 +308,7 @@ test.describe("limited recall removal", () => {
     app = await serveConsole(server());
     await page.route("**/v1/releases/*/recall/widen", async (route) => {
       if (route.request().method() === "POST") {
-        await route.fulfill({ status: 405, json: { error: "method" } });
+        await fulfill(route, { status: 405, body: { error: "method" } });
         return;
       }
       await route.fallback();
@@ -358,7 +358,7 @@ test.describe("limited recall removal", () => {
     await page.route("**/v1/products/api/channels/stable/policy", async (route) => {
       if (route.request().method() === "PUT") {
         body = route.request().postDataJSON() as ChannelRecallRuleRequest;
-        await route.fulfill({ json: { version: 1, operation: "recall_rule", message: "set" } });
+        await fulfill(route, ok({ version: 1, operation: "recall_rule", message: "set" }));
         return;
       }
       await route.fallback();

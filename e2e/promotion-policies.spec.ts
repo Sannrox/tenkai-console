@@ -5,6 +5,7 @@ import type {
   ChannelPromotionPolicyView,
   FleetStatusReport,
 } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   HEALTHZ,
   type MockBackend,
@@ -60,6 +61,7 @@ const CAPABLE: Reply = {
   status: 200,
   body: {
     status: "ok",
+    version: "0.0.0",
     profile: "fixture",
     capabilities: ["channel_promotion_policy:v1"],
     contracts: ["tenkai.http.v1"],
@@ -323,7 +325,7 @@ test.describe("promotion policy detail", () => {
     let attempts = 0;
     await page.route("**/policy/pause", async (route) => {
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await openReleases(page, app);
     await openDetail(page, "api", "candidate");

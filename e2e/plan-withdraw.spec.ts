@@ -1,6 +1,7 @@
 // Withdraw a plan that needs approval against a mocked API. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { EnvironmentInspectReport, FleetStatusReport } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -187,7 +188,7 @@ test.describe("plan withdraw", () => {
 
   test("reads a lost answer as unknown and does not retry", async ({ page }) => {
     app = await serve({ withdrawn: false, withdraw: ok({}) });
-    await page.route("**/withdraw", (route) => route.abort("connectionreset"));
+    await page.route("**/withdraw", dropConnection);
     let posts = 0;
     page.on("request", (request) => {
       if (request.url().endsWith("/withdraw")) {

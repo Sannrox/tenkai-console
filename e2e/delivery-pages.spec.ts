@@ -133,7 +133,7 @@ const serve = (fixture: { deliveries?: Pages; productDeliveries?: Pages }) => {
       return ok({ items: [] });
     }
     if (path === "/v1/environments/prod/webhooks/deliveries") {
-      return answer(fixture.deliveries ?? { "": ok([]) }, request);
+      return answer(fixture.deliveries ?? { "": paged([]) }, request);
     }
     if (path === "/v1/products/api/owner") {
       return ok({ contact: "api-team@example.test", endpoints: [] });
@@ -267,7 +267,11 @@ test.describe("paged delivery lists", () => {
   });
 
   test("an older server answering a bare array shows today's view", async ({ page }) => {
-    app = await serve({ deliveries: { "": ok([failed("d2"), failed("d1")]) } });
+    const bare = {
+      ...ok([failed("d2"), failed("d1")]),
+      malformed: "the older server's bare array",
+    };
+    app = await serve({ deliveries: { "": bare } });
     await openEnvironment(page, app);
     await expect(deliveryRows(page)).toHaveCount(2);
     await expect(partial(page)).toHaveCount(0);

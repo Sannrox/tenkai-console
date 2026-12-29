@@ -1,6 +1,7 @@
 // Advisory waivers on exposure findings against a mocked API. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { AdvisoryFeedStatus, ExposureWaiver, MatchedExposure } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -193,7 +194,7 @@ test.describe("exposure waivers", () => {
         return;
       }
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await open(page, app);
     await findings(page).getByRole("button", { name: "Waive" }).click();

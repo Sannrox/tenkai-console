@@ -1,6 +1,7 @@
 // Hold choice when applying a rollback plan, against a mocked API. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { EnvironmentInspectReport, FleetStatusReport } from "../src/api/tenkai.gen";
+import { dropConnection } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -257,7 +258,7 @@ test.describe("rollback hold edges", () => {
 
   test("reads a lost apply answer as unknown and sends it once", async ({ page }) => {
     app = await serve();
-    await page.route("**/apply?steps=true", (route) => route.abort("connectionreset"));
+    await page.route("**/apply?steps=true", dropConnection);
     await openPlan(page, app);
     let posts = 0;
     page.on("request", (request) => {

@@ -1,6 +1,7 @@
 // Environment object page tabs and deep links. Run with `pnpm build && pnpm e2e`.
 import { expect, test, type Page } from "@playwright/test";
 import type { FleetStatusReport } from "../src/api/tenkai.gen";
+import { fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -105,12 +106,13 @@ const fenceHolds = async (page: Page, current: number) => {
     }
     const body = route.request().postDataJSON();
     holds.push(body);
-    await route.fulfill(
+    await fulfill(
+      route,
       body.expected_generation === current
-        ? { json: { version: 1, operation: "hold", message: "held prod" } }
+        ? ok({ version: 1, operation: "hold", message: "held prod" })
         : {
             status: 409,
-            json: {
+            body: {
               error: `stale fencing generation ${body.expected_generation} cannot complete; expected ${current}`,
             },
           },

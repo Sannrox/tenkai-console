@@ -1,6 +1,7 @@
 // Environment and release labels against a mocked API. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { FleetStatusReport } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -36,6 +37,9 @@ const FLEET: FleetStatusReport = {
   environments_unhealthy: 0,
   environments_empty: 0,
 };
+
+/** Grants the console cannot read. */
+const UNREADABLE: Reply = { ...ok({}), malformed: "grants without any field" };
 
 const RESULT = ok({ version: 1, operation: "configure", message: "label set" });
 
@@ -149,7 +153,7 @@ test.describe("environment labels", () => {
   });
 
   test("labels set, and a set sends one PUT with the lease generation", async ({ page }) => {
-    app = await serve({ environment: ok({ zone: "b", region: "eu" }) });
+    app = await serve({ environment: ok({ zone: { value: "b" }, region: { value: "eu" } }) });
     let body: unknown;
     page.on("request", (request) => {
       if (request.method() === "PUT" && request.url().endsWith("/v1/environments/prod/labels")) {
@@ -196,7 +200,7 @@ test.describe("environment labels", () => {
   });
 
   test("a lost response reads as unknown and is not retried", async ({ page }) => {
-    app = await serve({ environment: ok({ zone: "b" }) });
+    app = await serve({ environment: ok({ zone: { value: "b" } }) });
     let attempts = 0;
     await page.route("**/v1/environments/prod/labels", async (route) => {
       if (route.request().method() === "GET") {
@@ -204,7 +208,7 @@ test.describe("environment labels", () => {
         return;
       }
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await openEnvironment(page, app);
     await editLabels(page);
@@ -311,7 +315,7 @@ test.describe("release labels", () => {
   });
 
   test("labels set, and a clear sends one DELETE; the last write wins", async ({ page }) => {
-    app = await serve({ release: ok({ tier: "gold" }) });
+    app = await serve({ release: ok({ tier: { value: "gold" } }) });
     let body: unknown;
     page.on("request", (request) => {
       if (request.method() === "DELETE") {
@@ -348,7 +352,7 @@ test.describe("release labels", () => {
   });
 
   test("no permission: read-only credentials see labels without an editor", async ({ page }) => {
-    app = await serve({ release: ok({ tier: "gold" }), capabilities: ["read"] });
+    app = await serve({ release: ok({ tier: { value: "gold" } }), capabilities: ["read"] });
     await openRelease(page, app);
     await expect(releaseLabels(page)).toHaveText("tier=gold");
     await expect(page.getByLabel("Release label key")).toHaveCount(0);
@@ -357,11 +361,11 @@ test.describe("release labels", () => {
   });
 
   test("grants that could not be read offer no editor", async ({ page }) => {
-    app = await serve({ release: ok({ tier: "gold" }) });
+    app = await serve({ release: ok({ tier: { value: "gold" } }) });
     let reads = 0;
     // The first read signs the host account in; the session's own read breaks.
     await page.route("**/v1/auth/me", (route) =>
-      (reads += 1) === 1 ? route.continue() : route.fulfill({ json: {} }),
+      (reads += 1) === 1 ? route.continue() : fulfill(route, UNREADABLE),
     );
     await openRelease(page, app);
     await expect(releaseLabels(page)).toHaveText("tier=gold");
@@ -370,7 +374,7 @@ test.describe("release labels", () => {
   });
 
   test("a failed refresh of the grants keeps the editor and its draft", async ({ page }) => {
-    app = await serve({ release: ok({ tier: "gold" }) });
+    app = await serve({ release: ok({ tier: { value: "gold" } }) });
     await page.clock.install();
     await openRelease(page, app);
     const reason = page.getByLabel("Release label reason");
@@ -378,7 +382,7 @@ test.describe("release labels", () => {
     let failed = 0;
     await page.route("**/v1/auth/me", (route) => {
       failed += 1;
-      return route.fulfill({ json: {} });
+      return fulfill(route, UNREADABLE);
     });
     // Coming back to the tab rereads grants older than a minute.
     await page.clock.fastForward(61_000);
@@ -399,7 +403,7 @@ test.describe("release labels", () => {
         return;
       }
       attempts += 1;
-      await route.abort("connectionreset");
+      await dropConnection(route);
     });
     await openRelease(page, app);
     await page.getByLabel("Release label key").fill("tier");
@@ -451,7 +455,7 @@ test.describe("labels on a phone", () => {
   });
 
   test("the labels editor fits the viewport", async ({ page }) => {
-    app = await serve({ environment: ok({ region: "eu", zone: "b" }) });
+    app = await serve({ environment: ok({ region: { value: "eu" }, zone: { value: "b" } }) });
     await openEnvironment(page, app);
     await editLabels(page);
     await expect(page.getByLabel("Label key")).toBeVisible();

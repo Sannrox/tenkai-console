@@ -9,6 +9,7 @@ import type {
   FleetStatusReport,
   RecallView,
 } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -124,6 +125,7 @@ const server =
     if (path === "/healthz") {
       return ok({
         status: "ok",
+        version: "0.0.0",
         profile: "fixture",
         capabilities: ["channel_promotion_policy:v1"],
         contracts: ["tenkai.http.v1"],
@@ -220,10 +222,10 @@ test.describe("recall rule edit", () => {
             recall_on_failing: body.recall_on_failing,
           },
         };
-        await route.fulfill({ json: { version: 1, operation: "recall_rule", message: "set" } });
+        await fulfill(route, ok({ version: 1, operation: "recall_rule", message: "set" }));
         return;
       }
-      await route.fulfill({ json: stored ?? VIEW });
+      await fulfill(route, ok(stored ?? VIEW));
     });
     await openPolicy(page, app);
     await expect(editor(page).getByRole("textbox", { name: "Minimum soak" })).toHaveValue("1h");
@@ -282,7 +284,7 @@ test.describe("recall rule edit", () => {
     await page.route("**/v1/products/api/channels/stable/policy", async (route) => {
       if (route.request().method() === "PUT") {
         attempts += 1;
-        await route.abort("connectionreset");
+        await dropConnection(route);
         return;
       }
       await route.fallback();

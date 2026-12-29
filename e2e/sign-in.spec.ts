@@ -2,6 +2,7 @@
 // OIDC. Run with `pnpm build && pnpm e2e`.
 import { type Page, expect, test } from "@playwright/test";
 import type { FleetStatusReport, OidcClientDiscovery } from "../src/api/tenkai.gen";
+import { dropConnection, fulfill } from "./contract";
 import {
   type MockBackend,
   type Reply,
@@ -161,7 +162,9 @@ test.describe("signed in", () => {
     await signInWithToken(page, app.url);
     await openAccess(page);
     await expect(page.locator("dl")).toContainText(/grants\s*read$/);
-    await page.route("**/v1/auth/me", (route) => route.fulfill({ json: {} }));
+    await page.route("**/v1/auth/me", (route) =>
+      fulfill(route, { ...ok({}), malformed: "grants without any field" }),
+    );
     await page.getByRole("link", { name: "Environments" }).first().click();
     // Past the minute the last answer counts as fresh.
     await page.clock.fastForward(61_000);
@@ -175,7 +178,7 @@ test.describe("signed in", () => {
   for (const status of [403, 404]) {
     test(`grants a server answers ${status} keep the usual text`, async ({ page }) => {
       app = await serveConsole(server({ host: false, oidc: false }));
-      await page.route("**/v1/auth/me", (route) => route.fulfill({ status, json: {} }));
+      await page.route("**/v1/auth/me", (route) => fulfill(route, { status, body: {} }));
       await signInWithToken(page, app.url);
       await openAccess(page);
       await expect(page.locator("dl")).toContainText("decided by the server for each request");
@@ -205,7 +208,7 @@ test.describe("sign-in settings that cannot be read", () => {
 
   test("a sign-in callback does not claim the server has no single sign-on", async ({ page }) => {
     app = await serveConsole(server({ host: false, oidc: true }));
-    await page.route("**/v1/auth/oidc", (route) => route.abort("connectionreset"));
+    await page.route("**/v1/auth/oidc", dropConnection);
     await page.goto(`${app.url}auth/callback?code=c&state=s`);
     await expect(
       page.getByText("Single sign-on settings could not be read. Reload to try again."),
