@@ -1,6 +1,6 @@
 // Sign-in modes against a mocked API (#108): host account over SSH, token, and
 // OIDC. Run with `pnpm build && pnpm e2e`.
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import type { FleetStatusReport, OidcClientDiscovery } from "../src/api/tenkai.gen";
 import {
   type MockBackend,
@@ -8,6 +8,7 @@ import {
   type Routes,
   expectDesignRules,
   serveConsole,
+  unreadable,
 } from "./mock-backend";
 
 const FLEET: FleetStatusReport = {
@@ -82,6 +83,21 @@ const server =
     return undefined;
   };
 
+const signInWithToken = async (page: Page, url: string) => {
+  await page.goto(url);
+  await page.getByLabel("Platform token").fill("fixture-token");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Environments", level: 1 })).toBeVisible();
+};
+
+const openAccess = async (page: Page) => {
+  await page.getByRole("link", { name: "Platform" }).click();
+  await page
+    .getByRole("navigation", { name: "Platform" })
+    .getByRole("link", { name: "Access" })
+    .click();
+};
+
 // Signed-in screens in this file run at the default desktop width.
 test.describe("signed in", () => {
   let app: MockBackend;
@@ -100,11 +116,7 @@ test.describe("signed in", () => {
     await expect(page.getByText("Close the SSH tunnel to sign out.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 
-    await page.getByRole("link", { name: "Platform" }).click();
-    await page
-      .getByRole("navigation", { name: "Platform" })
-      .getByRole("link", { name: "Access" })
-      .click();
+    await openAccess(page);
     const access = page.locator("dl");
     await expect(access).toContainText("alice");
     await expect(access).toContainText("tenkai-viewer, tenkai-operator");
@@ -116,19 +128,89 @@ test.describe("signed in", () => {
 
   test("a token session shows its grants and no groups", async ({ page }) => {
     app = await serveConsole(server({ host: false, oidc: false }));
-    await page.goto(app.url);
-    await page.getByLabel("Platform token").fill("fixture-token");
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.getByRole("link", { name: "Platform" }).click();
-    await page
-      .getByRole("navigation", { name: "Platform" })
-      .getByRole("link", { name: "Access" })
-      .click();
+    await signInWithToken(page, app.url);
+    await openAccess(page);
     const access = page.locator("dl");
     await expect(access).toContainText("bearer token");
     await expect(access).toContainText(/grants\s*read$/);
     await expect(access).not.toContainText("groups");
     await expectDesignRules(page);
+  });
+
+  for (const [name, answer] of unreadable(
+    { kind: "human" },
+    { ...TOKEN_ME, capabilities: "read" },
+  )) {
+    test(`grants answered with ${name} read as unreadable, not as the usual grants`, async ({
+      page,
+    }) => {
+      app = await serveConsole(server({ host: false, oidc: false }));
+      await page.route("**/v1/auth/me", answer);
+      await signInWithToken(page, app.url);
+      await openAccess(page);
+      await expect(page.locator("dl")).toContainText(/grants\s*could not be read$/);
+      await expectDesignRules(page);
+    });
+  }
+
+  test("grants that can no longer be reread are marked as the last known ones", async ({
+    page,
+  }) => {
+    app = await serveConsole(server({ host: false, oidc: false }));
+    await page.clock.install();
+    await signInWithToken(page, app.url);
+    await openAccess(page);
+    await expect(page.locator("dl")).toContainText(/grants\s*read$/);
+    await page.route("**/v1/auth/me", (route) => route.fulfill({ json: {} }));
+    await page.getByRole("link", { name: "Environments" }).first().click();
+    // Past the minute the last answer counts as fresh.
+    await page.clock.fastForward(61_000);
+    await openAccess(page);
+    await expect(page.locator("dl")).toContainText(
+      /grants\s*read \(last known, could not be refreshed\)$/,
+    );
+    await expectDesignRules(page);
+  });
+
+  for (const status of [403, 404]) {
+    test(`grants a server answers ${status} keep the usual text`, async ({ page }) => {
+      app = await serveConsole(server({ host: false, oidc: false }));
+      await page.route("**/v1/auth/me", (route) => route.fulfill({ status, json: {} }));
+      await signInWithToken(page, app.url);
+      await openAccess(page);
+      await expect(page.locator("dl")).toContainText("decided by the server for each request");
+    });
+  }
+});
+
+test.describe("sign-in settings that cannot be read", () => {
+  let app: MockBackend;
+  test.afterEach(async () => {
+    await app.close();
+  });
+
+  const { issuer: _, ...withoutIssuer } = OIDC;
+  for (const [name, answer] of unreadable(withoutIssuer, { ...OIDC, scopes: "openid" })) {
+    test(`${name} is reported and leaves token sign-in`, async ({ page }) => {
+      app = await serveConsole(server({ host: false, oidc: true }));
+      await page.route("**/v1/auth/oidc", answer);
+      await page.goto(app.url);
+      await expect(page.getByRole("alert")).toHaveText(
+        "Single sign-on settings could not be read. Reload to try again.",
+      );
+      await expectDesignRules(page);
+      await signInWithToken(page, app.url);
+    });
+  }
+
+  test("a sign-in callback does not claim the server has no single sign-on", async ({ page }) => {
+    app = await serveConsole(server({ host: false, oidc: true }));
+    await page.route("**/v1/auth/oidc", (route) => route.abort("connectionreset"));
+    await page.goto(`${app.url}auth/callback?code=c&state=s`);
+    await expect(
+      page.getByText("Single sign-on settings could not be read. Reload to try again."),
+    ).toBeVisible();
+    await expect(page.getByText("This server has no OIDC sign-in.")).toHaveCount(0);
   });
 });
 

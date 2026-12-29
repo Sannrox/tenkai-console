@@ -7,7 +7,7 @@ import {
   type EnvironmentInspectReport,
   ManagementLifecycleResult,
 } from "../api/tenkai.gen";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import { fetchRecall } from "../delivery/recall";
 import {
   COPY,
@@ -56,7 +56,6 @@ export const RecalledUpgrade = ({
     })),
   });
   const me = useAuthSession(token);
-  const grants = me.data?.capabilities;
   const call = useManagementCall(
     ManagementLifecycleResult,
     token,
@@ -91,11 +90,7 @@ export const RecalledUpgrade = ({
     return load?.kind === "ok" && !isHealthRecall(load.value);
   });
   const recallForbidden = rows.some((row) => byTarget.get(row.target)?.kind === "forbidden");
-  const permitted =
-    call.allowed &&
-    !me.isPending &&
-    !recallForbidden &&
-    (grants === undefined || grants.includes("management"));
+  const permitted = call.allowed && !recallForbidden && mayManage(me.data);
   const gate = call.error ? upgradeGate(call.error) : undefined;
   const admit = offerAdmit({ recalled, health, permitted, gate });
   const outcome = call.isSuccess

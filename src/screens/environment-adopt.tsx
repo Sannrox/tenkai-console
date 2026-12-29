@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { type EnvironmentInspectReport, ManagementLifecycleResult } from "../api/tenkai.gen";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import {
   COPY,
   adoptGate,
@@ -36,7 +36,6 @@ export const EnvironmentAdopt = ({
   unmanaged: readonly LiveWorkload[];
 }) => {
   const me = useAuthSession(token);
-  const grants = me.data?.capabilities;
   const call = useManagementCall(
     ManagementLifecycleResult,
     token,
@@ -48,8 +47,7 @@ export const EnvironmentAdopt = ({
   const release = adoptRelease(releaseText);
   const pending = pendingAdopt(report.latest_plan) || call.isSuccess;
   const recorded = recordedAdopt(report.latest_plan) && unmanaged.length === 0;
-  const permitted =
-    call.allowed && !me.isPending && (grants === undefined || grants.includes("management"));
+  const permitted = call.allowed && mayManage(me.data);
   const gate = call.error ? adoptGate(call.error) : undefined;
   const form = showAdopt({
     candidates: unmanaged.length,

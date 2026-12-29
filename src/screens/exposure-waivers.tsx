@@ -5,7 +5,7 @@ import {
   type WaiverCategory,
   type WaiverScopeKind,
 } from "../api/tenkai.gen";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import {
   WAIVER_CATEGORIES,
   WAIVER_SCOPES,
@@ -47,9 +47,7 @@ export const Findings = ({ token, matches }: { token: string; matches: MatchedEx
     describe,
   );
   const me = useAuthSession(token);
-  const grants = me.data?.capabilities;
-  const permitted =
-    set.allowed && !me.isPending && (grants === undefined || grants.includes("management"));
+  const permitted = set.allowed && mayManage(me.data);
   const [selected, setSelected] = useState<string>();
   const [now, setNow] = useState(() => Date.now());
   // Re-reads the clock so a waiver that expires while the screen is open stops marking its finding.

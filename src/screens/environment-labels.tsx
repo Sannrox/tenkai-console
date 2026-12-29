@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useAuthSession } from "../auth/identity";
+import { mayManage, useAuthSession } from "../auth/identity";
 import {
   environmentLabelHistoryPath,
   environmentLabelsPath,
@@ -38,13 +38,8 @@ const EnvironmentLabels = ({
     retry: false,
   });
   const me = useAuthSession(token);
-  const grants = me.data?.capabilities;
   const load = query.data;
-  const permitted =
-    allowed &&
-    load?.kind === "ok" &&
-    !me.isPending &&
-    (grants === undefined || grants.includes("management"));
+  const permitted = allowed && load?.kind === "ok" && mayManage(me.data);
   return (
     <Section
       title="Labels"

@@ -65,6 +65,8 @@ export const useDelivery = (token: string | undefined) => {
     loading: fleet.isPending || list.isPending,
     channelsLoading: channels.isPending,
     error: fleet.error ?? list.error,
+    fleetError: fleet.error,
+    listError: list.error,
     channelsError: channels.error,
   };
 };

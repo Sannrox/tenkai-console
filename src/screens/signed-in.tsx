@@ -12,7 +12,13 @@ import { Shell } from "./shell";
 import { SignIn } from "./sign-in";
 
 /** Every signed-in screen: sign-in gate, expired and no-access states, shell. */
-export const SignedIn = ({ settings }: { settings: OidcClientDiscovery | null }) => {
+export const SignedIn = ({
+  settings,
+  settingsUnread = false,
+}: {
+  settings: OidcClientDiscovery | null;
+  settingsUnread?: boolean;
+}) => {
   const session = useSession((state) => state.session);
   const signOut = useSession((state) => state.signOut);
   const leave = useSignOut(settings);
@@ -26,7 +32,7 @@ export const SignedIn = ({ settings }: { settings: OidcClientDiscovery | null })
   }, [status, signOut]);
 
   if (!session) {
-    return <SignIn settings={settings} />;
+    return <SignIn settings={settings} settingsUnread={settingsUnread} />;
   }
   if (status === 403) {
     return (
