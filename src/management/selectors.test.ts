@@ -72,7 +72,9 @@ describe("holdBySelector", () => {
         });
       }
       expect((input as URL).href).toMatch(/\/v1\/environments\/prod$/);
-      return new Response(JSON.stringify({ lease: { held: true, generation: 9, status: "held" } }));
+      return new Response(
+        JSON.stringify({ lease: { held: false, generation: 9, status: "released" } }),
+      );
     });
     const steps = await holdBySelector(call, "t", fetcher);
     expect(steps.map((step) => step.outcome.tone)).toStrictEqual(["ok", "ok"]);

@@ -40,9 +40,11 @@ const roots = JSON.stringify({
 });
 
 describe("lifecycle requests", () => {
-  it("uses the held lease generation, or 0 when free", () => {
-    expect(expectedGeneration({ held: true, generation: 41, status: "held" })).toBe(41);
-    expect(expectedGeneration({ held: false, generation: 40, status: "free" })).toBe(0);
+  it("uses the reported generation, held or free, and 0 when none is reported", () => {
+    expect(expectedGeneration({ held: true, generation: 41 })).toBe(41);
+    expect(expectedGeneration({ held: false, generation: 40 })).toBe(40);
+    expect(expectedGeneration({ held: false, generation: null })).toBe(0);
+    expect(expectedGeneration({ held: false })).toBe(0);
   });
 
   it("builds versioned bodies without development bypasses", () => {

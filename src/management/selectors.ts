@@ -2,7 +2,7 @@ import { type } from "arktype";
 import { ApiError, request } from "../api/http";
 import { ManagementLifecycleResult } from "../api/tenkai.gen";
 import { failedLoad, type Load } from "../delivery/owners";
-import { holdBody } from "../plan/requests";
+import { expectedGeneration, holdBody } from "../plan/requests";
 import { newRequestId, type Outcome } from "./use-management";
 
 /**
@@ -93,10 +93,6 @@ export type HoldStep = { environment: string; outcome: Outcome };
  * environment that no longer matches. Stops at the first result that is not
  * a hold, and never retries.
  */
-/** Generation the server expects from a lease read: the held lease's, or 0 when free. */
-const leaseGeneration = (lease: { held: boolean; generation?: number | null }): number =>
-  lease.held ? (lease.generation ?? 0) : 0;
-
 export const holdBySelector = async (
   call: {
     environments: readonly string[];
@@ -120,7 +116,7 @@ export const holdBySelector = async (
         });
         break;
       }
-      generation = leaseGeneration(read.lease);
+      generation = expectedGeneration(read.lease);
     }
     const outcome = await request(
       ManagementLifecycleResult,

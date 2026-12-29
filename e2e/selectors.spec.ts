@@ -112,7 +112,7 @@ const server =
         description: "fixture",
         execution_note: "",
         facts: {},
-        lease: { held: true, generation: name === "prod" ? 4 : 7, status: "held" },
+        lease: { held: false, generation: name === "prod" ? 4 : 7, status: "released" },
         latest_plan: null,
         subscriptions: [{ product: "web", channel: "stable", head: "1.0.0", state: "current" }],
         ...(held ? { delivery_hold: HELD } : {}),
@@ -171,7 +171,7 @@ const row = (page: Page, label: string) =>
 
 const open = async (page: Page, app: MockBackend) => {
   await page.goto(`${app.url}environments?environment=prod`);
-  await expect(page.getByText("held, generation 4")).toBeVisible();
+  await expect(row(page, "Lease")).toHaveText("free");
   await expect(row(page, "delivery hold")).toHaveText("none");
   await page.getByRole("button", { name: "Hold by selector" }).click();
 };

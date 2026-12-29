@@ -25,9 +25,10 @@ import type {
 
 const VERSION = 1;
 
-/** Generation the server expects: the held lease's, or 0 when free. */
-export const expectedGeneration = (lease: EnvironmentLeaseInspect): number =>
-  lease.held ? (lease.generation ?? 0) : 0;
+/** Generation the server expects: the one it reports, which outlives the lease, or 0 when it reports none. */
+export const expectedGeneration = (
+  lease: Pick<EnvironmentLeaseInspect, "held" | "generation">,
+): number => lease.generation ?? 0;
 
 /** `recalledUpgradeReason` is the #1068 admission; omit it when empty. */
 export const planBody = (
